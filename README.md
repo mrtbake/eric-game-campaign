@@ -10,15 +10,26 @@ Made for Eric, with love from his family. Christmas 2026.
 
 ## How to play
 
-The whole game, including art, music and sound, is one HTML file. There is nothing to install.
+There are two ways to play. Either way, use a modern desktop browser.
 
-1. Download [`eric_game_campaign_v11_5a.html`](eric_game_campaign_v11_5a.html). It is about 69 MB, so GitHub won't preview it; use the **Download raw file** button.
-2. Open it in a modern desktop browser. It works offline.
-3. Click **Start Game**. Sound begins after your first click or key press.
+### Play online
+
+Go to **<https://mrtbake.github.io/eric-game-campaign/eric_game_campaign_v11_5a.html>**. The game is about 69 MB, so it may take a moment to load.
+
+### Play on your own computer
+
+The whole game, including art, music and sound, is one HTML file, so there is nothing to install.
+
+1. Open [`eric_game_campaign_v11_5a.html`](eric_game_campaign_v11_5a.html) on GitHub and click **Download raw file**. GitHub can't preview a file this large.
+2. Open the downloaded file in your browser. It works offline.
+
+### Starting the game
+
+Click **Start Game**. Sound begins after your first click or key press.
 
 **There is no save system.** Refreshing or closing the page restarts the campaign.
 
-To jump ahead for testing, click **Skip to Level** on the title screen. To hide that button, set `LEVEL_SKIP16` to `false` in the HTML file.
+To jump ahead for testing, click **Skip to Level** on the title screen. You can start at the office, dishwasher, driveway, shed, firewall, airport, drive home, dinner, Christmas or the ending, with the items Eric would have by then. To hide that button, set `LEVEL_SKIP16` to `false` in the HTML file.
 
 ## Controls
 
@@ -42,13 +53,28 @@ Mini-games show their own controls on screen.
 
 | Chapter | What happens |
 | --- | --- |
-| **The Sanctuary of Solitude** | Eric's quiet moment in the office ends when Darla reports a problem with the dishwasher. |
+| **The Sanctuary of Solitude** | Pick up the wrench, the iPad and a doohickey. Eric's quiet moment ends when Darla reports a problem with the dishwasher, and one stripped screw fights back. |
 | **I. The Immortal Chariots** | Repair the 1996 T100 and the Odyssey's temperamental door, then out-argue Taylor over six rounds about buying something newer. |
 | **II. The Shed of Infinite Inventory** | Find the right bit, defeat a stubborn fastener and cut a Christmas ornament on the CNC. |
 | **III. The Firewall Has Fallen** | Someone clicked something. Handle a suspicious email, type very fast and contain the rogue processes. |
-| **IV. Airport Run: Eternal** | Collect Nicholas, Lauren, the girls and all their luggage, get everyone into the van, and drive home through traffic with a GPS that changes its mind. |
+| **IV. Airport Run: Eternal** | Collect Nicholas, Lauren, the girls and all their luggage, and get everyone into the van. |
+| **The Drive Home** | Steer through traffic and pick the fastest roads, with a GPS that changes its mind. |
 | **Finale. The Battle for the Bill at Oteo** | Talk with the family over dinner, then reach the check before anyone else can pay. |
-| **Christmas 2026** | Chase Lucy the Goldendoodle away from the food, inspect the gifts, pull a cracker and hang the ornament before the ending. There is also a cat. |
+| **Christmas 2026** | Everyone comes home. Chase Lucy the Goldendoodle away from the food and out of the front door, then play the Christmas mini-games before the ending. There is also a cat, at Genevieve's request. |
+
+## Mini-games
+
+| Mini-game | Where | What you do |
+| --- | --- | --- |
+| **Make an ornament** | Shed | Guide the CNC bit along the outline. |
+| **Firewall challenges** | Office | Type fast and contain the rogue processes. |
+| **The Drive Home** | After the airport | Dodge traffic and follow the GPS at three junctions. Three bumps and Eric pulls over. Easy drive has no bump limit. |
+| **Chase Lucy** | Christmas | Catch her and shoo her three times. This one is required to reach the ending. |
+| **Inspect the Gifts** | Christmas | Shake three presents, and stop when you hear Darla's footsteps. |
+| **Pull the Cracker** | Christmas | Time three good tugs against Josh. |
+| **Hang the Ornament** | Christmas | Carry it on a swinging string and hold it steady over the glowing branch. |
+
+## Family Memories
 
 Finishing the campaign unlocks two optional **Family Memories**:
 
@@ -59,8 +85,10 @@ Finishing the campaign unlocks two optional **Family Memories**:
 
 - Point-and-click exploration with light, timing-based wrench combat
 - Mini-games for crafting, typing, driving, Christmas, fishing and maze running
+- An inventory you can browse, with an item in hand to use or switch
+- Tips on what went wrong when you lose a repair fight or the drive home
 - Items to collect and achievements to earn
-- Untimed options for the timed mini-games and the dinner challenges
+- Untimed options for the workshop, firewall and dinner challenges, and an easy mode for the drive home
 - Separate volume controls for music, ambience and effects under **Options**
 
 ## Credits and licensing
