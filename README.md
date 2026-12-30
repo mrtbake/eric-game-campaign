@@ -6,7 +6,7 @@ A comedic, story-driven adventure game about a dad who fixes things. You play as
 
 Made for Eric, with love from his family. Christmas 2026.
 
-**Current version:** Campaign v12.0 (shown in the bottom-right corner of the title screen)
+**Current version:** Campaign v12.1 (shown in the bottom-right corner of the title screen)
 
 ## How to play
 
@@ -71,7 +71,7 @@ Mini-games show their own controls on screen.
 | **Firewall challenges** | Office | Type fast and contain the rogue processes. |
 | **Mountain Biking** | Eric's Day Off | Race Tim down the trail. Hop rocks, logs and roots, stay low under branches, and brake for the moose. Hold ← to stop, jump on the spot with Space, and hold ← or → in the air for a backflip or front flip: 500 points on a big jump, 100 on a hop. Let go to level out. Crashing never ends the ride, and you can skip it. |
 | **Taco Amigo** | Eric's Day Off | Remember what each friend ordered and build it. Somebody will change his mind. |
-| **GoldenWrench** | Eric's Day Off | A first-person co-op shooter, played online with the guys. Fix three terminals, zap rogue appliances and survive everyone's internet connection. |
+| **GoldenWrench** | Eric's Day Off | A first-person co-op shooter, played online with the guys. Fix three terminals, zap rogue appliances, reload every 10 zaps (R) and survive everyone's internet connection. |
 | **The Drive Home** | After the airport | Dodge traffic and follow the GPS at three junctions. Three bumps and Eric pulls over. Easy drive has no bump limit. |
 | **Chase Lucy** | Christmas | Catch her and shoo her three times. This one is required to reach the ending. |
 | **Inspect the Gifts** | Christmas | Shake three presents, and stop when you hear Darla's footsteps. |

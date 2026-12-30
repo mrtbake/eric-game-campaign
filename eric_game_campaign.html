@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ERIC | Campaign v12.0</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ERIC | Campaign v12.1</title><style>
 *{box-sizing:border-box}body{margin:0;background:#131719;color:#e9dec5;font:15px system-ui;display:flex;flex-direction:column;align-items:center;min-height:100vh;justify-content:center}main{position:relative;width:min(96vw,calc((100vh - 160px)*1.6),1280px);min-width:0}canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#20282a;border:1px solid #76684c;touch-action:none}footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}button{background:#303b3b;color:#f1e5ca;border:1px solid #796b4e;padding:7px 12px;border-radius:5px}button:focus-visible{outline:2px solid #e9bc69}small{color:#b8b7aa}.dev{font-size:12px}.dev label,.dev button{margin:4px}#panel{max-height:90%;overflow:auto}#panel h1{margin:0 0 12px;font-size:24px}#panel p{margin:8px 0 14px}
 .dev,main>details{display:none!important} #brand-menu{position:absolute;inset:0 0 auto;aspect-ratio:8/5;z-index:1;pointer-events:none} #brand-menu button{position:absolute;pointer-events:auto;background-color:#212522;background-size:100% 100%;color:#ffe6b2;border:1px solid #bda064;border-radius:3px;font:600 clamp(10px,1.7vw,23px) Georgia,serif;padding:0;text-shadow:0 1px 3px black} #brand-menu button:focus,#brand-menu button:hover{outline:2px solid #ffe3a0;filter:brightness(1.2)} #audio-settings label{display:block} #audio-settings input[type=range]{width:150px;vertical-align:middle} #panel #audio-settings label{display:flex;justify-content:space-between;align-items:center;margin:8px 0} #panel #audio-settings input[type=range]{width:55%} body.title-mode footer{visibility:hidden} body.title-mode #modal{bottom:auto;aspect-ratio:8/5} #panel.dialogue{width:min(720px,94%)!important;padding:clamp(12px,2vw,24px);background-image:none!important;background:#20282b;min-height:0!important;max-height:90%;overflow:auto;scrollbar-color:#b39a62 #20282b} .dialogue-line{display:flex;align-items:center;gap:14px;margin:8px 0;padding:8px 0;border-bottom:1px solid #76684c55} .dialogue-line canvas{flex:none;width:clamp(60px,10vw,112px);height:auto;aspect-ratio:232/264;display:block} .dialogue-copy{flex:1;min-width:0} .dialogue-speaker{font-weight:700;color:#e0bc7a;font-size:15px} #panel .dialogue-copy p{margin:4px 0;white-space:pre-line;line-height:1.5} .dialogue-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}#eric-cc {box-sizing:border-box; color:#e9dec5; background:linear-gradient(135deg,#242a2b,#14191c 65%); border:1px solid #b39a62; outline:1px solid #54462e; outline-offset:4px; padding:clamp(12px,2vw,24px); font:14px system-ui; text-align:left; width:100%; }
 #eric-cc * {box-sizing:border-box} #eric-cc [hidden]{display:none!important}
@@ -1755,7 +1755,8 @@ function openGame16({title,w=720,h=440,make,onDone,onLeave}){
   function down(e){const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();e.stopImmediatePropagation();end(null);return;}
     if(!card.hidden){if(k.startsWith('arrow')){e.preventDefault();const b=[...card.querySelectorAll('button')].filter(b=>!b.disabled),i=b.indexOf(document.activeElement);if(b.length)b[(i+(k==='arrowright'||k==='arrowdown'?1:-1)+b.length)%b.length].focus();}e.stopPropagation();return;}
     if(document.activeElement?.closest?.('.g16-foot')&&(k===' '||k==='enter')){e.stopPropagation();return;}
-    if(playKeys.includes(k)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!held.has(k)){held.add(k);game.press?.(k);}}else if(k!=='tab')e.stopPropagation();}
+    if(k==='r'&&game.reload&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)game.reload();}
+    else if(playKeys.includes(k)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!held.has(k)){held.add(k);game.press?.(k);}}else if(k!=='tab')e.stopPropagation();}
   function up(e){const k=e.key.toLowerCase();if(held.delete(k)&&card.hidden)e.preventDefault();}
   function blur(){held.clear();ui.pointer=null;}
   const at=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*h/r.height};};
@@ -2307,7 +2308,7 @@ function shooterGame17(ui){
   const kinds={toaster:{hp:2,speed:1.1,near:3.2,every:2.3,shot:'toast',h:.62,name:'Toaster'},vacuum:{hp:2,speed:2.05,near:.7,h:.55,name:'Vacuum'},printer:{hp:3,speed:.7,near:4.2,every:3,shot:'paper',h:.66,name:'Printer'},fridge:{hp:22,speed:.75,near:2.6,every:2.4,shot:'ice',h:.98,name:'The Refrigerator'}};
   const cellAt=(x,y)=>map[y|0]?.[x|0]||'#',NAMES=['Tim','Mike','Gary','Chuck'];let s;
   function fresh(easy){s={easy,phase:'intro',t:0,time:0,left:300,x:2.5,y:14.2,a:-.5,hp:100,cool:0,fire:0,bob:0,hurt:0,flash:0,fixes:0,cur:-1,prog:0,downs:0,zaps:0,over:false,timer:!easy,
-      doors:{},foes:spawnList.map(([k,x,y])=>foe(k,x,y)),shots:[],sparks:[],cokes:[[7,14.8],[1.6,7.5],[23.3,9.3],[14.6,1.6],[17.6,1.6]].map(([x,y])=>({x,y})),
+      doors:{},foes:spawnList.map(([k,x,y])=>foe(k,x,y)),shots:[],bolts:[],ammo:MAG,reload:0,sparks:[],cokes:[[7,14.8],[1.6,7.5],[23.3,9.3],[14.6,1.6],[17.6,1.6]].map(([x,y])=>({x,y})),
       pals:NAMES.map((n,i)=>({n,x:1.6+i*.75,y:12+(i%2)*.8,cool:1+i*.4,kills:0,state:'ok',st:0,bob:i})),lines:[],line:null,lineT:0,once:{},wave:0,field:null,goal:null,think:0,check:[2.5,14.2,-.5],boss:null,kills:0};
     map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='D'||c==='L')s.doors[x+','+y]={open:0,lock:c==='L',x,y};}));s.terms=TERM.map(t=>({...t,done:false}));ui.say('Press Space to skip the intro.');}
   function foe(k,x,y,awake=false){return {k,x,y,hp:kinds[k].hp,awake,cool:1+Math.random()*1.5,flash:0,wind:0,bob:Math.random()*6};}
@@ -2329,10 +2330,25 @@ function shooterGame17(ui){
   function harm(f,d,by){if(f.hp<=0)return;f.hp-=d;f.flash=.14;f.awake=true;if(f.hp>0)return;burst(f.x,f.y,18);blip17(300,40,.35,'sawtooth',.14);if(by==='Eric')s.kills++;else pal(by).kills++;
     if(f.k==='fridge'){s.foes.forEach(o=>{if(o!==f&&o.hp>0){o.hp=0;burst(o.x,o.y,8);}});s.phase='won';s.t=3;cue('quest_complete');say('Chuck','It\'s defrosting!',true);say('Eric','Yep.');}
     else if(by==='Eric'&&s.kills===1)once('k1',['Mike','Nice shot. Very efficient.'],['Eric','[grunt]']);else if(by==='Eric'&&s.kills===7)once('k7',['Gary','Is he using a mouse? How is he that good?'],['Eric','Nunya.']);}
-  function zap(){if(s.cool>0||s.phase!=='play')return;s.cool=.3;s.fire=.13;s.zaps++;blip17(1300,220,.13);const f=aim();if(f){harm(f,1,'Eric');burst(f.x,f.y,5,'#8ff0ff');}}
+  /* Ten zaps to a magazine. R reloads, and so does pulling the trigger on an empty wrench. */
+  const MAG=10,LOAD=1.4,clicks=[[.02,()=>{blip17(170,55,.09,'square',.13);fx('repair_metal');}],...[.34,.46,.58,.7,.82].map((t,i)=>[t,()=>blip17(1500+i*130,700,.03,'square',.07)]),[1.12,()=>{blip17(120,45,.12,'square',.16);fx('repair_metal');}],[1.26,()=>blip17(620,1250,.12,'triangle',.12)]];
+  function reload(){if(!s||s.over||s.phase!=='play'||s.reload>0||s.ammo>=MAG)return;s.reload=LOAD;ui.say('Reloading.');}
+  function reloading(dt){if(!s.reload)return;const a=LOAD-s.reload;s.reload=Math.max(0,s.reload-dt);const b=LOAD-s.reload;for(const [t,play] of clicks)if(t>=a&&t<b)play();if(!s.reload)s.ammo=MAG;}
+  function ammoDraw(g){const x=VW-134,y=ui.h-70;g.fillStyle='#14191cd0';g.beginPath();g.roundRect(x-8,y-20,134,44,6);g.fill();write16(g,s.reload?'Reloading…':s.ammo?'Zaps '+s.ammo+'/'+MAG:'Empty!  Press R',x,y-5,12,s.ammo||s.reload?'#d8cfb8':'#ff9f8a',true);const full=s.reload?Math.floor((1-s.reload/LOAD)*MAG):s.ammo;for(let i=0;i<MAG;i++){g.fillStyle=i<full?(s.reload?'#ffd97a':'#7df0ff'):'#4d5b63';g.fillRect(x+i*12,y+2,8,15);}}
+  function zap(){if(s.cool>0||s.phase!=='play'||s.reload>0)return;if(s.ammo<=0){reload();return;}s.ammo--;s.cool=.3;s.fire=.13;s.zaps++;blip17(1300,220,.13);const f=aim();
+    /* The zap is a bolt that leaves the wrench and does its damage on arrival. It starts at the wrench tip on screen, a little right of and below the middle. */
+    const c=Math.cos(s.a),n=Math.sin(s.a),z=.5;let d=.6;if(!f)while(d<14&&!solid(s.x+c*d,s.y+n*d))d+=.08;else d=Math.hypot(f.x-s.x,f.y-s.y);
+    s.bolts.push({x:s.x+c*z-n*z*.1225,y:s.y+n*z+c*z*.1225,h:.5-z*.141,f,tx:s.x+c*(d-.08),ty:s.y+n*(d-.08),th:.5,q:0,v:Math.max(9,d/.55)/Math.max(d-z,.4)});}
+  function boltsMove(dt){for(const b of s.bolts){if(b.f&&b.f.hp>0){b.tx=b.f.x;b.ty=b.f.y;b.th=kinds[b.f.k].h*.55;}b.q+=b.v*dt;if(b.q>=1){if(b.f)harm(b.f,1,'Eric');burst(b.tx,b.ty,b.f?5:4,'#8ff0ff');}}s.bolts=s.bolts.filter(b=>b.q<1);}
+  /* Drawn over the pixel view so the bolts stay sharp, using the same projection as the room. */
+  function boltsDraw(g){const dx=Math.cos(s.a),dy=Math.sin(s.a),at=(b,q)=>{const ex=b.x+(b.tx-b.x)*q-s.x,ey=b.y+(b.ty-b.y)*q-s.y,z=ex*dx+ey*dy;if(z<.2)return null;return {z,x:VW/2*(1+(-ex*dy+ey*dx)/(z*FOV)),y:ui.h/2+(.5-(b.h+(b.th-b.h)*q))*ui.h*.92/z};};
+    for(const b of s.bolts){const len=b.v*.075,p=at(b,Math.min(1,b.q+len*.35)),o=at(b,Math.max(0,b.q-len*.65));if(!p||!o||zbuf[clamp(Math.round(p.x/2),0,LW-1)]<p.z-.15)continue;
+      const w=clamp(12/p.z,5,14),w0=clamp(12/o.z,4,16);g.save();g.lineCap='round';
+      for(const [k,col] of [[2.6,'#39d8ff40'],[1.5,'#5fe6ffb0'],[.6,'#ffffff']]){g.fillStyle=col;const a=Math.atan2(p.y-o.y,p.x-o.x),nx=-Math.sin(a),ny=Math.cos(a),r=w*k/2,r0=w0*k/2;g.beginPath();g.arc(p.x,p.y,r,0,7);g.arc(o.x,o.y,r0,0,7);g.fill();g.beginPath();g.moveTo(o.x+nx*r0,o.y+ny*r0);g.lineTo(p.x+nx*r,p.y+ny*r);g.lineTo(p.x-nx*r,p.y-ny*r);g.lineTo(o.x-nx*r0,o.y-ny*r0);g.closePath();g.fill();}
+      g.restore();}}
   function press(k){if(s.over)return;if(s.phase==='intro'){if(s.t>.3)begin();return;}if(k===' ')zap();}
   function begin(){s.phase='play';s.t=0;ui.say('↑ ↓ walk, ← → turn, Space zaps. Follow the gold arrow.');say('Tim','Okay, everybody in? Three terminals to fix.');say('Mike','I have prepared a brief agenda.');say('Eric','[grunt]');}
-  function hurt(d,by){if(s.hurt>.25||s.phase!=='play')return;s.hp-=s.easy?d*.5:d;s.hurt=.45;cue('damage');if(s.hp<=0){s.downs++;s.hp=100;[s.x,s.y,s.a]=s.check;s.shots=[];s.hurt=1.2;s.prog=0;for(const f of s.foes)if(f.k!=='fridge')f.awake=false;say(['Chuck','Gary','Tim','Mike'][s.downs%4],['We lost Eric! Oh, he\'s back.','Who let the '+kinds[by].name.toLowerCase()+' in?','Respawn! You\'re good!','That was a '+kinds[by].name.toLowerCase()+', Eric.'][s.downs%4],true);say('Eric','Kidneys.');}}
+  function hurt(d,by){if(s.hurt>.25||s.phase!=='play')return;s.hp-=s.easy?d*.5:d;s.hurt=.45;cue('damage');if(s.hp<=0){s.downs++;s.hp=100;[s.x,s.y,s.a]=s.check;s.shots=[];s.bolts=[];s.ammo=MAG;s.reload=0;s.hurt=1.2;s.prog=0;for(const f of s.foes)if(f.k!=='fridge')f.awake=false;say(['Chuck','Gary','Tim','Mike'][s.downs%4],['We lost Eric! Oh, he\'s back.','Who let the '+kinds[by].name.toLowerCase()+' in?','Respawn! You\'re good!','That was a '+kinds[by].name.toLowerCase()+', Eric.'][s.downs%4],true);say('Eric','Kidneys.');}}
   function wave(list){for(const [k,x,y] of list)s.foes.push(foe(k,x,y,true));}
   /* Things that go wrong on voice chat, one for each terminal. */
   function fixing(t,dt){const n=s.fixes;if(s.cur!==t){s.cur=t;s.prog=0;}
@@ -2358,6 +2374,8 @@ function shooterGame17(ui){
     if((s.think-=dt)<=0){s.think=.3;s.field=flood(s.x,s.y);const next=s.terms.filter(t=>!t.done).sort((a,b)=>reach17(a)-reach17(b))[0];s.goal=next||(s.boss?.hp>0?s.boss:null);s.path=s.goal?flood(...beside(s.goal)):null;}
     const t=s.terms.find(t=>!t.done&&Math.hypot(t.x-s.x,t.y-s.y)<1.35);if(t&&s.phase==='play')fixing(t,dt);else{s.cur=-1;s.prog=Math.max(0,s.prog-dt*.5);}
     if(s.fixes===2&&s.goal&&Math.hypot(s.goal.x-s.x,s.goal.y-s.y)<7&&!(s.support>0)&&!s.once.dog){const c=pal('Chuck');s.once.dog=true;c.state='afk';c.st=11;say('Chuck','Hang on, the dog needs to go out.');say('Gary','He left his guy just standing there.');}
+    /* At full Composure he leaves the bottle for later, and says so once each time he walks up to it. */
+    for(const m of s.cokes)if(!m.got){const by=Math.hypot(m.x-s.x,m.y-s.y);if(by>1.2)m.saved=false;else if(by<.6&&s.hp>=100&&!m.saved){m.saved=true;say('Eric','Saving it for later.',true);}}
     for(const m of s.cokes)if(!m.got&&s.hp<100&&Math.hypot(m.x-s.x,m.y-s.y)<.6){m.got=true;s.hp=Math.min(100,s.hp+35);cue('pickup');say('Eric','Glass bottle. Yep.',true);}
     /* Appliances. */
     for(const f of s.foes){f.flash=Math.max(0,f.flash-dt);if(f.hp<=0)continue;const k=kinds[f.k],d=Math.hypot(f.x-s.x,f.y-s.y),see=d<9&&sees(f.x,f.y,s.x,s.y);if(see&&!f.awake){f.awake=true;f.cool=Math.max(f.cool,.9);if(f.k==='fridge')once('boss',['Mike','It appears to be a refrigerator.'],['Tim','Do you expect us to talk?'],['Eric','Nope.']);else once('foe',['Chuck','Is that my toaster?']);}
@@ -2367,7 +2385,7 @@ function shooterGame17(ui){
       else if(f.wind>0){f.wind-=dt;if(f.wind<=0&&see){const a=Math.atan2(s.y-f.y,s.x-f.x);for(const o of f.k==='fridge'?[-.24,0,.24]:f.k==='printer'?[-.1,.1]:[0])s.shots.push({k:k.shot,by:f.k,x:f.x,y:f.y,vx:Math.cos(a+o)*3.3*slow,vy:Math.sin(a+o)*3.3*slow,t:4});blip17(200,320,.12,'triangle',.12);}}
       else if(see&&f.cool<=0){f.cool=k.every*(s.easy?1.5:1)*(.85+Math.random()*.3);f.wind=.45;}
       if(f.k==='fridge'&&f.hp<11&&!s.once.ice){s.once.ice=true;say('Gary','It\'s calling the vacuums!',true);wave([['vacuum',20.5,11.6],['vacuum',18,14.8]]);}}
-    for(const o of s.shots){o.t-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(solid(o.x,o.y))o.t=0;else if(Math.hypot(o.x-s.x,o.y-s.y)<.34){o.t=0;hurt(o.k==='ice'?13:9,o.by);}}s.shots=s.shots.filter(o=>o.t>0);
+    for(const o of s.shots){o.t-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(solid(o.x,o.y))o.t=0;else if(Math.hypot(o.x-s.x,o.y-s.y)<.34){o.t=0;hurt(o.k==='ice'?13:9,o.by);}}s.shots=s.shots.filter(o=>o.t>0);boltsMove(dt);reloading(dt);
     for(const q of s.sparks){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vz-=6*dt;q.z=Math.max(0,q.z+q.vz*dt);}s.sparks=s.sparks.filter(q=>q.t>0);
     s.pals.forEach((f,i)=>{f.st-=dt;f.cool-=dt;f.zap=Math.max(0,(f.zap||0)-dt);
       if(f.state==='gone'){if(f.st<=0){f.state='ok';[f.x,f.y]=[s.check[0],s.check[1]];say('Tim','I\'m back! Router fell off the shelf.',true);say('Eric','Told you to screw that down.');}return;}
@@ -2399,7 +2417,7 @@ function shooterGame17(ui){
       if(o.ghost)continue;const W1=Math.max(1,Math.round(w));let run=-1,vis=0;const sh=clamp(1.3/(1+o.z*.22),.25,1);lg.save();lg.filter=o.flash?'brightness(2.6)':o.glow?'brightness(1.5)':sh<.97?`brightness(${sh.toFixed(2)})`:'none';for(let c=0;c<=W1;c++){const X=x0+c,ok=c<W1&&X>=0&&X<LW&&zbuf[X]>o.z;if(ok){vis++;if(run<0)run=c;}else if(run>=0){lg.drawImage(o.im,run/W1*o.im.width,0,(c-run)/W1*o.im.width,o.im.height,x0+run,top,c-run,h);run=-1;}}lg.restore();
       if(vis>W1*.3&&(o.tag||o.bar))tags.push({x:o.cx*2,y:Math.max(56,top*2-6),t:o.tag,bar:o.bar,z:o.z});}
     return tags;}
-  function gun(g){const b=calmMotion15.matches?0:Math.sin(s.bob)*5,kick=s.fire>0?16:0,x=VW*.66+b,y=ui.h+8+Math.abs(b)*.7+kick;g.save();g.translate(x,y);g.rotate(-.2);
+  function gun(g){const b=calmMotion15.matches?0:Math.sin(s.bob)*5,kick=s.fire>0?16:0,x=VW*.66+b,load=s.reload?Math.sin((1-s.reload/LOAD)*Math.PI):0,y=ui.h+8+Math.abs(b)*.7+kick+load*70;g.save();g.translate(x,y);g.rotate(-.2-load*.55);
     if(s.fire>0){g.fillStyle='#8ff0ffaa';g.beginPath();g.arc(-6,-176,30,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(-6,-176,13,0,7);g.fill();}
     const m=g.createLinearGradient(-20,0,18,0);m.addColorStop(0,'#8a7430');m.addColorStop(.45,'#ffe79a');m.addColorStop(1,'#94752a');g.fillStyle=m;g.beginPath();g.roundRect(-16,-120,22,130,6);g.fill();g.beginPath();g.moveTo(-32,-150);g.lineTo(-26,-176);g.lineTo(-14,-168);g.lineTo(-14,-148);g.lineTo(3,-148);g.lineTo(3,-168);g.lineTo(15,-176);g.lineTo(21,-150);g.quadraticCurveTo(16,-122,4,-114);g.lineTo(-15,-114);g.quadraticCurveTo(-28,-124,-32,-150);g.fill();g.fillStyle='#2f3b40';g.beginPath();g.roundRect(-20,-72,30,18,4);g.fill();g.fillStyle=s.cool>0?'#ff8a4a':'#7df0ff';g.fillRect(-14,-67,18,7);
     g.fillStyle='#c98a63';g.beginPath();g.roundRect(-30,-46,50,44,15);g.fill();g.fillStyle='#b57a57';for(let i=0;i<3;i++)g.fillRect(-28,-36+i*11,30,2);g.fillStyle='#2c3352';g.beginPath();g.roundRect(-34,-10,66,60,8);g.fill();g.restore();}
@@ -2414,7 +2432,7 @@ function shooterGame17(ui){
     if(t>2.6)write16(g,'GOLDENWRENCH',VW/2,350,40,'#ffd97a',true,'center');if(t>3)write16(g,'You only fix twice',VW/2,380,17,'#e9e9e4',false,'center');if(t>3.2)write16(g,'Space to skip',VW/2,424,12,'#8a8a84',false,'center');}
   function draw(g){if(s.phase==='intro'){intro(g);panel17(g);return;}
     const tags=world();g.save();g.beginPath();g.rect(0,0,VW,ui.h);g.clip();g.imageSmoothingEnabled=false;g.drawImage(low,0,0,VW,ui.h);g.imageSmoothingEnabled=true;for(const t of tags){if(t.t&&t.z<9)pill16(g,t.t,t.x,t.y,11,'#a8f0ff','#14191cb0');if(t.bar){bar16(g,t.x-60,t.y-8,120,12,t.bar,'#7fd0f5');}}
-    const f=s.phase==='play'&&aim(),X=VW/2,Y=ui.h/2;g.strokeStyle=f?'#ff5a42':'#ffffffcc';g.lineWidth=2;g.beginPath();g.arc(X,Y,f?9:12,0,7);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(X+a*7,Y+b*7);g.lineTo(X+a*17,Y+b*17);}g.stroke();gun(g);
+    const f=s.phase==='play'&&aim(),X=VW/2,Y=ui.h/2;g.strokeStyle=f?'#ff5a42':'#ffffffcc';g.lineWidth=2;g.beginPath();g.arc(X,Y,f?9:12,0,7);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(X+a*7,Y+b*7);g.lineTo(X+a*17,Y+b*17);}g.stroke();boltsDraw(g);gun(g);ammoDraw(g);
     if(s.hurt>0){g.fillStyle=`rgba(200,40,25,${Math.min(.4,s.hurt*.7)})`;g.fillRect(0,0,VW,ui.h);}
     /* Health, objective, clock and the way to go. */
     g.fillStyle='#14191cd0';g.fillRect(0,0,VW,36);write16(g,'Composure',10,23,12,'#d8cfb8',true);bar16(g,86,11,116,14,s.hp/100,s.hp>35?'#d8533f':'#ff8a4a');for(let i=0;i<3;i++){g.fillStyle=s.terms[i].done?'#5fd38a':'#4d5b63';g.fillRect(212+i*20,11,15,14);}
@@ -2423,7 +2441,7 @@ function shooterGame17(ui){
     if(s.cur!==-1&&s.phase==='play'){pill16(g,pal('Tim').state==='gone'?'Waiting for Tim. Hold the room!':'Fixing… stay close',X,Y+52,15,'#7df09b');bar16(g,X-90,Y+68,180,16,s.prog,'#5fd38a');}
     if(s.line){g.font='700 14px system-ui';const str=s.line[0]+': '+s.line[1];pill16(g,str,X,ui.h-18,g.measureText(str).width>VW-40?12:14);}g.restore();panel17(g);}
   fresh(false);
-  return {tick,press,draw,get state(){return s;},api:{sees,flood,downhill,angle,aim,beside},start:()=>ui.card('GoldenWrench',['Five friends, five houses, one mission. The appliances have gone rogue.',['Mission',['Follow the gold arrow. Stand by each of the three terminals until it is fixed.','Then deal with whatever is in the kitchen.']],['Controls',['↑ ↓ or W S walk. ← → turn. A D sidestep.','Space zaps, and aims a little for you. A Mexican Coke in a glass bottle restores Composure.','Mouse: hold to zap. Hold near an edge to turn.']],'Easy mode has no clock and gentler appliances.'],[['Start mission',()=>fresh(false)],['Easy mode',()=>fresh(true)]])};
+  return {tick,press,reload,draw,get state(){return s;},api:{sees,flood,downhill,angle,aim,beside},start:()=>ui.card('GoldenWrench',['Five friends, five houses, one mission. The appliances have gone rogue.',['Mission',['Follow the gold arrow. Stand by each of the three terminals until it is fixed.','Then deal with whatever is in the kitchen.']],['Controls',['↑ ↓ or W S walk. ← → turn. A D sidestep.','Space zaps. R reloads after 10. A Mexican Coke restores Composure.','Mouse: hold to zap. Hold near an edge to turn.']],'Easy mode has no clock and gentler appliances.'],[['Start mission',()=>fresh(false)],['Easy mode',()=>fresh(true)]])};
 }
 
 /* ---------- The chapter around the games. Its stages all start with C09. ---------- */
@@ -2523,7 +2541,7 @@ const brandMenuBefore16=showBrandMenu;
 showBrandMenu=function(){brandMenuBefore16();if(!LEVEL_SKIP16)return;const list=[...brandMenu.querySelectorAll('button')],b=document.createElement('button');b.textContent='Skip to Level';b.style.cssText=list[0].style.cssText;b.style.top=((294+54*list.length)/H*100)+'%';b.onclick=()=>{void audioUnlock();levelMenu16();};brandMenu.append(b);};
 
 /* ---------- Version. Raise this with every update; CLAUDE.md lists the other places to change. ---------- */
-const GAME_VERSION='12.0';
+const GAME_VERSION='12.1';
 document.title='ERIC | Campaign v'+GAME_VERSION;
 /* Online, a browser can hold on to an old copy. Read the first few bytes of the published file, and if its version is newer, open that one. */
 /* ?v= is only there to get past a saved copy, so it is taken out of the address once the game is open. */
