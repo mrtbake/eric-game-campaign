@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ERIC | Campaign v11.6</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ERIC | Campaign v11.7</title><style>
 *{box-sizing:border-box}body{margin:0;background:#131719;color:#e9dec5;font:15px system-ui;display:flex;flex-direction:column;align-items:center;min-height:100vh;justify-content:center}main{position:relative;width:min(96vw,calc((100vh - 160px)*1.6),1280px);min-width:0}canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#20282a;border:1px solid #76684c;touch-action:none}footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}button{background:#303b3b;color:#f1e5ca;border:1px solid #796b4e;padding:7px 12px;border-radius:5px}button:focus-visible{outline:2px solid #e9bc69}small{color:#b8b7aa}.dev{font-size:12px}.dev label,.dev button{margin:4px}#panel{max-height:90%;overflow:auto}#panel h1{margin:0 0 12px;font-size:24px}#panel p{margin:8px 0 14px}
 .dev,main>details{display:none!important} #brand-menu{position:absolute;inset:0 0 auto;aspect-ratio:8/5;z-index:1;pointer-events:none} #brand-menu button{position:absolute;pointer-events:auto;background-color:#212522;background-size:100% 100%;color:#ffe6b2;border:1px solid #bda064;border-radius:3px;font:600 clamp(10px,1.7vw,23px) Georgia,serif;padding:0;text-shadow:0 1px 3px black} #brand-menu button:focus,#brand-menu button:hover{outline:2px solid #ffe3a0;filter:brightness(1.2)} #audio-settings label{display:block} #audio-settings input[type=range]{width:150px;vertical-align:middle} #panel #audio-settings label{display:flex;justify-content:space-between;align-items:center;margin:8px 0} #panel #audio-settings input[type=range]{width:55%} body.title-mode footer{visibility:hidden} body.title-mode #modal{bottom:auto;aspect-ratio:8/5} #panel.dialogue{width:min(720px,94%)!important;padding:clamp(12px,2vw,24px);background-image:none!important;background:#20282b;min-height:0!important;max-height:90%;overflow:auto;scrollbar-color:#b39a62 #20282b} .dialogue-line{display:flex;align-items:center;gap:14px;margin:8px 0;padding:8px 0;border-bottom:1px solid #76684c55} .dialogue-line canvas{flex:none;width:clamp(60px,10vw,112px);height:auto;aspect-ratio:232/264;display:block} .dialogue-copy{flex:1;min-width:0} .dialogue-speaker{font-weight:700;color:#e0bc7a;font-size:15px} #panel .dialogue-copy p{margin:4px 0;white-space:pre-line;line-height:1.5} .dialogue-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}#eric-cc {box-sizing:border-box; color:#e9dec5; background:linear-gradient(135deg,#242a2b,#14191c 65%); border:1px solid #b39a62; outline:1px solid #54462e; outline-offset:4px; padding:clamp(12px,2vw,24px); font:14px system-ui; text-align:left; width:100%; }
 #eric-cc * {box-sizing:border-box} #eric-cc [hidden]{display:none!important}
@@ -2089,7 +2089,7 @@ function bikeGame17(ui){
   const jumps=course.filter(c=>c[1]==='jump').map(c=>c[0]);
   const ground=x=>{let y=.2*x+22*Math.sin(x/170)+10*Math.sin(x/83+1);for(const j of jumps)if(x>j&&x<=j+RAMP){const t=(x-j)/RAMP;y-=RISE*t*t;}return y;};
   const slope=x=>Math.atan2(ground(x+24)-ground(x-24),48),base=x=>.2*x;
-  const calls={rock:['Tim: Rock! Hop it or crawl over it.','Tim: Rock!'],log:['Tim: Log! Hop!','Tim: Log!'],roots:['Tim: Roots. Slow down or hop.','Tim: Roots!'],branch:['Tim: Low branch! Stay on the ground.','Tim: Low branch!'],jump:['Tim: Big jump! Match the slope to land.','Tim: Big one!'],moose:['Tim: MOOSE! Brake! Brake!','Tim: Moose!']};
+  const calls={rock:['Tim: Rock! Hop it or crawl over it.','Tim: Rock!'],log:['Tim: Log! Hop!','Tim: Log!'],roots:['Tim: Roots. Slow down or hop.','Tim: Roots!'],branch:['Tim: Low branch! Stay on the ground.','Tim: Low branch!'],jump:['Tim: Big jump! Hold it for a flip!','Tim: Big one!'],moose:['Tim: MOOSE! Brake! Brake!','Tim: Moose!']};
   let s;
   function fresh(easy){s={easy,time:0,x:120,y:ground(120),v:150,vy:0,a:slope(120),air:false,big:false,airT:0,spin:0,pedal:0,down:0,inv:0,crashes:0,clean:0,snacks:0,wob:0,note:'',noteT:0,seen:{},over:false,dust:[],points:0,flips:{back:0,front:0},rot:0,pivot:0,trick:null,last:null,pop:null,
     tim:{x:330,y:ground(330),v:240,vy:0,air:false,a:0,spin:0,pedal:0},
@@ -2102,15 +2102,15 @@ function bikeGame17(ui){
   const TAU=Math.PI*2,SPIN=11,FLIP=500,wrap=a=>a-TAU*Math.round(a/TAU),dirOf=k=>k==='pointer'?(ui.pointer.x>ui.w*.35?1:-1):['arrowright','d'].includes(k)?1:['arrowleft','a','arrowdown','s'].includes(k)?-1:0;
   function takeoff(){s.big=true;s.airT=0;s.rot=0;s.a0=s.a;s.trick=null;}
   function turnBike(dt,held,dirn){
-    const l=s.last,want=landing(),on=l&&s.time-l.t<s.airT+.25&&(l.k==='pointer'?ui.pointer?.down:held.has(l.k));
-    if(on&&s.trick?.press!==l){const near=Math.round((s.a-want)/TAU),short=(want+TAU*near-s.a)*l.d;s.trick={press:l,dir:l.d,to:near+(Math.abs(s.a-s.a0)>Math.PI&&short>.15?0:l.d),done:false};}
-    const k=s.trick;
-    if(k&&on&&!k.done){k.t=(k.t||0)+dt;const push=(k.t<.12?18:46)*dt;s.rot+=clamp(k.dir*SPIN-s.rot,-push,push);
-      s.a+=s.rot*dt;if((want+TAU*k.to-s.a)*k.dir<=0){s.a=want+TAU*k.to;s.rot=0;k.done=true;}return;}
-    /* Hands off: the spin dies away, and a nearly finished flip settles onto the landing. */
-    s.rot-=clamp(s.rot,-30*dt,30*dt);s.a+=s.rot*dt;if(k&&!k.done&&s.rot*k.dir>0&&(want+TAU*k.to-s.a)*k.dir<=0){s.a=want+TAU*k.to;s.rot=0;k.done=true;}const gap=wrap(want-s.a),flipped=Math.abs(s.a-s.a0)>Math.PI;
-    if(s.easy||k?.done||(k&&Math.abs(gap)<(flipped?.8:1.1)))s.a+=clamp(gap,-1.8*dt,1.8*dt);
-    else if(!flipped)s.a+=((k?0:dirn*2.1)-.35)*dt;}
+    /* Whatever is held spins the bike, even if it was held before takeoff. The newest key wins. */
+    const l=s.last,want=landing(),fresh=l&&(l.k==='pointer'?ui.pointer?.down:held.has(l.k)),d=fresh?l.d:dirn;let k=s.trick;
+    if(d&&(!k||k.dir!==d||(k.done&&k.press!==l))){const near=Math.round((s.a-want)/TAU),short=(want+TAU*near-s.a)*d,quick=!!k&&k.dir!==d;k=s.trick={press:l,quick,dir:d,to:near+(Math.abs(s.a-s.a0)>Math.PI&&short>.15?0:d),done:false};}
+    const spinning=d&&!k.done;
+    /* Switching direction in the air spins a little faster, so there is still time to get around. */
+    if(spinning){const turn=s.rot*d<0?110:k.quick?60:30,top=k.quick?16:SPIN;s.rot+=clamp(d*top-s.rot,-turn*dt,turn*dt);}else s.rot-=clamp(s.rot,-30*dt,30*dt);
+    s.a+=s.rot*dt;if(k&&!k.done&&s.rot*k.dir>0&&(want+TAU*k.to-s.a)*k.dir<=0){s.a=want+TAU*k.to;s.rot=0;k.done=true;}
+    /* Hands off, or once the flip is finished, the bike levels itself for the landing. */
+    if(!spinning||k.done)s.a+=clamp(wrap(want-s.a),-2.4*dt,2.4*dt);}
   const flipName=(n,way)=>(n>1?['','','Double ','Triple '][Math.min(n,3)]:'')+(way==='back'?'Backflip':'Front flip');
   function hop(){if(!s||s.down>0||s.air)return;const ramp=jumps.some(j=>s.x>j+RAMP*.35&&s.x<=j+RAMP);if(ramp)takeoff();s.air=true;s.big=ramp;s.airT=0;s.vy=Math.tan(slope(s.x))*s.v*.6-265;fx('wrench_swing');}
   function press(k){if(s&&dirOf(k))s.last={k,d:dirOf(k),t:s.time};if(k===' '||k==='arrowup'||k==='w'||k==='enter'||(k==='pointer'&&ui.pointer.y<ui.h*.42))hop();}
@@ -2124,7 +2124,7 @@ function bikeGame17(ui){
     const ptr=ui.pointer?.down?ui.pointer.x>ui.w*.35?1:-1:0,dirn=(+(held.has('arrowright')||held.has('d'))-+(held.has('arrowleft')||held.has('a')||held.has('arrowdown')||held.has('s')))||ptr;
     if(s.down>0){s.down-=dt;if(s.down<=0){s.v=130;s.a=slope(s.x);}}
     else{
-      if(!s.air){const hill=Math.sin(slope(s.x))*230,want=dirn>0?325+hill:dirn<0?85:215+hill;s.v+=clamp(want-s.v,(dirn<0?-430:-150)*dt,170*dt);if(dirn>0)s.pedal+=dt*9;}
+      if(!s.air){const hill=Math.sin(slope(s.x))*230,ramp=jumps.some(j=>s.x>j-40&&s.x<=j+RAMP),want=dirn>0?325+hill:dirn<0&&!ramp?85:215+hill;s.v+=clamp(want-s.v,(dirn<0?-430:-150)*dt,170*dt);if(dirn>0)s.pedal+=dt*9;}
       if(roll(s,dt)){if(!s.easy)s.a=-.3;takeoff();fx('wrench_swing');}
       s.pivot+=clamp((s.big?1:0)-s.pivot,-9*dt,9*dt);if(s.pop){s.pop.t-=dt;if(s.pop.t<=0)s.pop=null;}
       if(s.air){s.airT+=dt;
@@ -2189,7 +2189,7 @@ function bikeGame17(ui){
     /* In a big jump, the coloured line shows how close the bike is to the landing angle. */
     if(s.big&&!s.easy){const want=landing(),off=Math.abs(wrap(s.a-want)),c=off<.32?'#7df09b':off<.68?'#ffd35a':'#ff7a62',y=s.y+26;for(const [a,col,wd] of [[want,'#ffffffcc',3],[s.a,c,6]]){g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.beginPath();g.moveTo(s.x-Math.cos(a)*40,y-Math.sin(a)*40);g.lineTo(s.x+Math.cos(a)*40,y+Math.sin(a)*40);g.stroke();}}
     g.restore();
-    if(s.big){const deg=Math.round(Math.abs(s.a-s.a0)*180/Math.PI),dir=s.a<s.a0?'Backflip':'Front flip';pill16(g,deg>70?dir+'  '+Math.min(360,deg)+'°':s.easy?'Hold ← backflip   Hold → front flip':'Hold ← backflip   Hold → front flip   Tap to lean',w/2,82,deg>70?18:14);}
+    if(s.big){const deg=Math.round(Math.abs(s.a-s.a0)*180/Math.PI),dir=s.a<s.a0?'Backflip':'Front flip';pill16(g,deg>70?dir+'  '+Math.min(360,deg)+'°':'Hold ← backflip   Hold → front flip   Let go to level out',w/2,82,deg>70?18:14);}
     if(s.pop)pill16(g,s.pop.text,w/2,112-(calm?0:(1.9-s.pop.t)*9),24,'#1b1408','#ffd97a');
     /* Progress along the trail, speed and snacks. */
     g.fillStyle='#14191cd8';g.beginPath();g.roundRect(12,10,w-24,40,8);g.fill();const X=130,Wd=390;g.fillStyle='#4d5b63';g.beginPath();g.roundRect(X,28,Wd,5,3);g.fill();write16(g,'Trail',28,35,14,'#d8cfb8');for(const [n,x,c] of [['Tim',s.tim.x,'#7fd0ca'],['Eric',s.x,'#ffd97a']]){const px=X+Wd*clamp(x/END,0,1);g.fillStyle=c;g.beginPath();g.arc(px,30.5,6,0,7);g.fill();}write16(g,'● Eric',72,28,11,'#ffd97a',true);write16(g,'● Tim',72,43,11,'#7fd0ca',true);
@@ -2197,7 +2197,7 @@ function bikeGame17(ui){
     if(s.noteT>0)pill16(g,s.note,w/2,h-22,15);
   }
   fresh(false);
-  return {tick,press,draw,get state(){return s;},start:()=>ui.card('Mountain biking',['Tim knows a trail. "It\'s mostly downhill."',['How to ride',['→ pedals and ← brakes. Press Space to hop.','Hop rocks, logs and roots, or brake and crawl over them.','Do not hop under a low branch. Brake for wildlife.','On a big jump, tap ← → to lean until the bike matches the white line.','Once in the air, press and hold ← for a backflip or → for a front flip. Land it for 500 points.','Mouse: hold to pedal, hold on the left side to brake, click the sky to hop. In the air, press again to flip.']],'Crash as often as you like. Eric gets back on.'],[['Start the ride',()=>fresh(false)],['Easy trail',()=>fresh(true)]])};
+  return {tick,press,draw,get state(){return s;},start:()=>ui.card('Mountain biking',['Tim knows a trail. "It\'s mostly downhill."',['How to ride',['→ pedals and ← brakes. Press Space to hop.','Hop rocks, logs and roots, or brake and crawl over them.','Do not hop under a low branch. Brake for wildlife.','On a big jump, hold ← for a backflip or → for a front flip, all the way around. Land it for 500 points.','Let go of the arrows in the air and Eric levels out for a normal landing.','Mouse: hold to pedal, hold on the left side to brake, click the sky to hop. Holding in the air flips.']],'Crash as often as you like. Eric gets back on.'],[['Start the ride',()=>fresh(false)],['Easy trail',()=>fresh(true)]])};
 }
 
 /* ---------- Lunch at Taco Amigo: build each order from memory ---------- */
@@ -2471,7 +2471,7 @@ chariotInteract=function(selected){if(!dayOff17())return interactBefore17(select
     case 'Darla':ask17('Darla','Did you boys have fun?\nEric: Yep.\nDarla: Bring a jacket.');return;}
   if(talk17[s]?.[t.label]){ask17(t.label,talk17[s][t.label]);return;}
   if(s==='C09.00')ask17('Tim','Morning! Trail\'s dry. I brought your bike down.\nEric: [approving grunt]\nTim: It\'s mostly downhill.\nEric: Mostly.\nTim: You remember how to land a jump, right?\nEric: Nunya.',()=>{if(campaign?.stage==='C09.00')stageC('C09.10');close();});
-  else ask17('Tim',s==='C09.10'?'Lean until you match the slope. And if you see a moose, brake.\nEric: K.':'I\'ll follow you over. Don\'t let Chuck start without us.\nEric: Yep.');};
+  else ask17('Tim',s==='C09.10'?'Hold on through the jumps and you\'ll flip right over. And if you see a moose, brake.\nEric: K.':'I\'ll follow you over. Don\'t let Chuck start without us.\nEric: Yep.');};
 const npcItemsBefore17=npcWorldItems;
 npcWorldItems=function(){const list=npcItemsBefore17();if(!dayOff17()||lab)return list;
   if(props===drivewayProps)for(const [n,dx,dy] of [['Tim',.05,-.42],['Eric',-.28,-.12]])list.push({id:'Bike:'+n,y:BIKES17[1]+dy,fn:()=>{const [x,y]=P(BIKES17[0]+dx,BIKES17[1]+dy);ellipse(x,y,78,9,'#1e19166b');ctx.save();if(!paused&&targets().some(t=>['Start the ride','Ride again'].includes(t.id)&&canReach(t))){ctx.shadowColor='#ffcf62';ctx.shadowBlur=16;}ctx.translate(x,y);ctx.scale(1.55,1.55);bike17(ctx,riders17[n],{rider:false,spin:.4});ctx.restore();}});
@@ -2521,7 +2521,7 @@ const brandMenuBefore16=showBrandMenu;
 showBrandMenu=function(){brandMenuBefore16();if(!LEVEL_SKIP16)return;const list=[...brandMenu.querySelectorAll('button')],b=document.createElement('button');b.textContent='Skip to Level';b.style.cssText=list[0].style.cssText;b.style.top=((294+54*list.length)/H*100)+'%';b.onclick=()=>{void audioUnlock();levelMenu16();};brandMenu.append(b);};
 
 /* ---------- Version. Raise this with every update; CLAUDE.md lists the other places to change. ---------- */
-const GAME_VERSION='11.6';
+const GAME_VERSION='11.7';
 document.title='ERIC | Campaign v'+GAME_VERSION;
 const brandMenuBefore18=showBrandMenu;
 showBrandMenu=function(){brandMenuBefore18();const v=document.createElement('span');v.id='game-version';v.textContent='Version '+GAME_VERSION;v.style.cssText='position:absolute;right:1.6%;bottom:2.4%;padding:.3em .7em;border-radius:4px;background:#14191cd8;color:#ffe6b2;font:600 clamp(11px,1.5vw,18px) system-ui';brandMenu.append(v);};
