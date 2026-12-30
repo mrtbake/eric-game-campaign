@@ -18,6 +18,8 @@ The whole game, including art, music and sound, is one HTML file. There is nothi
 
 **There is no save system.** Refreshing or closing the page restarts the campaign.
 
+To jump ahead for testing, click **Skip to Level** on the title screen. To hide that button, set `LEVEL_SKIP16` to `false` in the HTML file.
+
 ## Controls
 
 You can click the ground to walk and click highlighted targets to approach and use them, or play from the keyboard:
