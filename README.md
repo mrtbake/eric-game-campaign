@@ -29,7 +29,7 @@ Click **Start Game**. Sound begins after your first click or key press.
 
 **There is no save system.** Refreshing or closing the page restarts the campaign.
 
-To jump ahead for testing, click **Skip to Level** on the title screen. You can start at the office, dishwasher, driveway, shed, firewall, airport, drive home, dinner, Christmas or the ending, with the items Eric would have by then. To hide that button, set `LEVEL_SKIP16` to `false` in the HTML file.
+To jump ahead for testing, click **Skip to Level** on the title screen. You can start at the office, dishwasher, driveway, shed, firewall, day off, airport, drive home, dinner, Christmas or the ending, with the items Eric would have by then. To hide that button, set `LEVEL_SKIP16` to `false` in the HTML file.
 
 ## Controls
 
@@ -57,6 +57,7 @@ Mini-games show their own controls on screen.
 | **I. The Immortal Chariots** | Repair the 1996 T100 and the Odyssey's temperamental door, then out-argue Taylor over six rounds about buying something newer. |
 | **II. The Shed of Infinite Inventory** | Find the right bit, defeat a stubborn fastener and cut a Christmas ornament on the CNC. |
 | **III. The Firewall Has Fallen** | Someone clicked something. Handle a suspicious email, type very fast and contain the rogue processes. |
+| **Eric's Day Off** | A Saturday to himself. Tim is in the driveway with the bikes, and the trail is "mostly downhill." |
 | **IV. Airport Run: Eternal** | Collect Nicholas, Lauren, the girls and all their luggage, and get everyone into the van. |
 | **The Drive Home** | Steer through traffic and pick the fastest roads, with a GPS that changes its mind. |
 | **Finale. The Battle for the Bill at Oteo** | Talk with the family over dinner, then reach the check before anyone else can pay. |
@@ -68,6 +69,7 @@ Mini-games show their own controls on screen.
 | --- | --- | --- |
 | **Make an ornament** | Shed | Guide the CNC bit along the outline. |
 | **Firewall challenges** | Office | Type fast and contain the rogue processes. |
+| **Mountain Biking** | Eric's Day Off | Race Tim down the trail. Hop rocks, logs and roots, stay low under branches, lean to land jumps, and brake for the moose. Crashing never ends the ride, and you can skip it. |
 | **The Drive Home** | After the airport | Dodge traffic and follow the GPS at three junctions. Three bumps and Eric pulls over. Easy drive has no bump limit. |
 | **Chase Lucy** | Christmas | Catch her and shoo her three times. This one is required to reach the ending. |
 | **Inspect the Gifts** | Christmas | Shake three presents, and stop when you hear Darla's footsteps. |
@@ -88,7 +90,7 @@ Finishing the campaign unlocks two optional **Family Memories**:
 - An inventory you can browse, with an item in hand to use or switch
 - Tips on what went wrong when you lose a repair fight or the drive home
 - Items to collect and achievements to earn
-- Untimed options for the workshop, firewall and dinner challenges, and an easy mode for the drive home
+- Untimed options for the workshop, firewall and dinner challenges, and an easy mode for the drive home and mountain biking
 - Separate volume controls for music, ambience and effects under **Options**
 
 ## Credits and licensing
