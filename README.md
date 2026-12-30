@@ -6,7 +6,7 @@ A comedic, story-driven adventure game about a dad who fixes things. You play as
 
 Made for Eric, with love from his family. Christmas 2026.
 
-**Current version:** Campaign v11.7 (shown in the bottom-right corner of the title screen)
+**Current version:** Campaign v11.8 (shown in the bottom-right corner of the title screen)
 
 ## How to play
 
@@ -14,7 +14,7 @@ There are two ways to play. Either way, use a modern desktop browser.
 
 ### Play online
 
-Go to **<https://mrtbake.github.io/eric-game-campaign/eric_game_campaign_v11_5a.html?v=11.7>**. The game is about 69 MB, so it may take a moment to load.
+Go to **<https://mrtbake.github.io/eric-game-campaign/eric_game_campaign_v11_5a.html?v=11.8>**. The game is about 69 MB, so it may take a moment to load.
 
 ### Play on your own computer
 
@@ -69,7 +69,7 @@ Mini-games show their own controls on screen.
 | --- | --- | --- |
 | **Make an ornament** | Shed | Guide the CNC bit along the outline. |
 | **Firewall challenges** | Office | Type fast and contain the rogue processes. |
-| **Mountain Biking** | Eric's Day Off | Race Tim down the trail. Hop rocks, logs and roots, stay low under branches, and brake for the moose. Hold ← or → through a big jump for a backflip or front flip, and land it for 500 points. Let go to level out. Crashing never ends the ride, and you can skip it. |
+| **Mountain Biking** | Eric's Day Off | Race Tim down the trail. Hop rocks, logs and roots, stay low under branches, and brake for the moose. Hold ← or → in the air for a backflip or front flip: 500 points on a big jump, 100 on a hop. Let go to level out. Crashing never ends the ride, and you can skip it. |
 | **Taco Amigo** | Eric's Day Off | Remember what each friend ordered and build it. Somebody will change his mind. |
 | **GoldenWrench** | Eric's Day Off | A first-person co-op shooter, played online with the guys. Fix three terminals, zap rogue appliances and survive everyone's internet connection. |
 | **The Drive Home** | After the airport | Dodge traffic and follow the GPS at three junctions. Three bumps and Eric pulls over. Easy drive has no bump limit. |
