@@ -6,7 +6,7 @@ A comedic, story-driven adventure game about a dad who fixes things. You play as
 
 Made for Eric, with love from his family. Christmas 2026.
 
-**Current version:** Campaign v11.5a
+**Current version:** Campaign v11.6 (shown in the bottom-right corner of the title screen)
 
 ## How to play
 
@@ -14,7 +14,7 @@ There are two ways to play. Either way, use a modern desktop browser.
 
 ### Play online
 
-Go to **<https://mrtbake.github.io/eric-game-campaign/eric_game_campaign_v11_5a.html>**. The game is about 69 MB, so it may take a moment to load.
+Go to **<https://mrtbake.github.io/eric-game-campaign/eric_game_campaign_v11_5a.html?v=11.6>**. The game is about 69 MB, so it may take a moment to load.
 
 ### Play on your own computer
 
