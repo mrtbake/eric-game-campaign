@@ -1,6 +1,6 @@
 # ERIC: The Eternal Dad
 
-The game is `eric_game_campaign.html`. Do not rename it: its name is part of the public link. `eric_game_campaign_v11_5a.html` is only a small page that forwards old links to it.
+The game is `eric_game_campaign.html`. Do not rename it: its name is part of the public link.
 
 ## Raise the version with every pushed update
 
