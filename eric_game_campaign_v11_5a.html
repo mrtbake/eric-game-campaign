@@ -2084,38 +2084,54 @@ function bike17(g,look,{spin=0,pedal=0,rider=true,stand=0}={}){
 
 /* ---------- Mountain biking ---------- */
 function bikeGame17(ui){
-  const END=14700,GR=620,RAMP=160,RISE=46,CAM=215,SC=.95;
+  const END=14700,GR=620,HANG=525,RAMP=160,RISE=46,CAM=215,SC=.95;
   const course=[[900,'rock'],[1500,'roots'],[2100,'jump'],[2950,'log'],[3550,'rock'],[4150,'branch'],[4650,'jump'],[5500,'roots'],[6050,'rock'],[6650,'log'],[7250,'branch'],[7750,'jump'],[8600,'rock'],[9350,'moose'],[10100,'log'],[10650,'roots'],[11150,'jump'],[12000,'branch'],[12550,'log'],[13050,'rock'],[13550,'jump']];
   const jumps=course.filter(c=>c[1]==='jump').map(c=>c[0]);
   const ground=x=>{let y=.2*x+22*Math.sin(x/170)+10*Math.sin(x/83+1);for(const j of jumps)if(x>j&&x<=j+RAMP){const t=(x-j)/RAMP;y-=RISE*t*t;}return y;};
   const slope=x=>Math.atan2(ground(x+24)-ground(x-24),48),base=x=>.2*x;
   const calls={rock:['Tim: Rock! Hop it or crawl over it.','Tim: Rock!'],log:['Tim: Log! Hop!','Tim: Log!'],roots:['Tim: Roots. Slow down or hop.','Tim: Roots!'],branch:['Tim: Low branch! Stay on the ground.','Tim: Low branch!'],jump:['Tim: Big jump! Match the slope to land.','Tim: Big one!'],moose:['Tim: MOOSE! Brake! Brake!','Tim: Moose!']};
   let s;
-  function fresh(easy){s={easy,time:0,x:120,y:ground(120),v:150,vy:0,a:slope(120),air:false,big:false,airT:0,spin:0,pedal:0,down:0,inv:0,crashes:0,clean:0,snacks:0,wob:0,note:'',noteT:0,seen:{},over:false,dust:[],
+  function fresh(easy){s={easy,time:0,x:120,y:ground(120),v:150,vy:0,a:slope(120),air:false,big:false,airT:0,spin:0,pedal:0,down:0,inv:0,crashes:0,clean:0,snacks:0,wob:0,note:'',noteT:0,seen:{},over:false,dust:[],points:0,flips:{back:0,front:0},rot:0,pivot:0,trick:null,last:null,pop:null,
     tim:{x:330,y:ground(330),v:240,vy:0,air:false,a:0,spin:0,pedal:0},
     things:course.filter(([x,k],i)=>!easy||!['rock','log','roots'].includes(k)||i%2===0).map(([x,k])=>({x,k,hit:false,t:null})),
     food:jumps.flatMap(j=>[0,1,2].map(i=>({x:j+RAMP+70+i*75,up:78+[12,24,6][i],got:false}))).concat([1250,3250,5800,6350,8250,10400,12280].map(x=>({x,up:62,got:false})))};
     ui.say('→ pedal, ← brake, Space to hop.');}
   const note=(t,d=2.6)=>{s.note=t;s.noteT=d;ui.say(t);};
-  function crash(t,at){s.crashes++;s.down=1.5;s.inv=3;s.v=0;s.vy=0;s.air=false;s.big=false;s.x=Math.max(s.x,at||s.x);s.y=ground(s.x);fx('attack_blocked');cue('damage');note(t);}
-  function hop(){if(!s||s.down>0||s.air)return;s.air=true;s.big=false;s.airT=0;s.vy=Math.tan(slope(s.x))*s.v*.6-265;fx('wrench_swing');}
-  function press(k){if(k===' '||k==='arrowup'||k==='w'||k==='enter'||(k==='pointer'&&ui.pointer.y<ui.h*.42))hop();}
-  function landing(o=s){let y=o.y,vy=o.vy,x=o.x;for(let i=0;i<90;i++){x+=o.v/60;vy+=GR/60;y+=vy/60;if(y>=ground(x))break;}return slope(x);}
+  function crash(t,at){s.crashes++;s.down=1.5;s.inv=3;s.v=0;s.vy=0;s.air=false;s.big=false;s.rot=0;s.pivot=0;s.a=slope(s.x);s.x=Math.max(s.x,at||s.x);s.y=ground(s.x);fx('attack_blocked');cue('damage');note(t);}
+  /* Flips. Each new press of an arrow in a big jump spins the bike; the hold that was only pedaling up the ramp does not. */
+  const TAU=Math.PI*2,SPIN=11,FLIP=500,wrap=a=>a-TAU*Math.round(a/TAU),dirOf=k=>k==='pointer'?(ui.pointer.x>ui.w*.35?1:-1):['arrowright','d'].includes(k)?1:['arrowleft','a','arrowdown','s'].includes(k)?-1:0;
+  function takeoff(){s.big=true;s.airT=0;s.rot=0;s.a0=s.a;s.trick=null;}
+  function turnBike(dt,held,dirn){
+    const l=s.last,want=landing(),on=l&&s.time-l.t<s.airT+.25&&(l.k==='pointer'?ui.pointer?.down:held.has(l.k));
+    if(on&&s.trick?.press!==l){const near=Math.round((s.a-want)/TAU),short=(want+TAU*near-s.a)*l.d;s.trick={press:l,dir:l.d,to:near+(Math.abs(s.a-s.a0)>Math.PI&&short>.15?0:l.d),done:false};}
+    const k=s.trick;
+    if(k&&on&&!k.done){k.t=(k.t||0)+dt;const push=(k.t<.12?18:46)*dt;s.rot+=clamp(k.dir*SPIN-s.rot,-push,push);
+      s.a+=s.rot*dt;if((want+TAU*k.to-s.a)*k.dir<=0){s.a=want+TAU*k.to;s.rot=0;k.done=true;}return;}
+    /* Hands off: the spin dies away, and a nearly finished flip settles onto the landing. */
+    s.rot-=clamp(s.rot,-30*dt,30*dt);s.a+=s.rot*dt;if(k&&!k.done&&s.rot*k.dir>0&&(want+TAU*k.to-s.a)*k.dir<=0){s.a=want+TAU*k.to;s.rot=0;k.done=true;}const gap=wrap(want-s.a),flipped=Math.abs(s.a-s.a0)>Math.PI;
+    if(s.easy||k?.done||(k&&Math.abs(gap)<(flipped?.8:1.1)))s.a+=clamp(gap,-1.8*dt,1.8*dt);
+    else if(!flipped)s.a+=((k?0:dirn*2.1)-.35)*dt;}
+  const flipName=(n,way)=>(n>1?['','','Double ','Triple '][Math.min(n,3)]:'')+(way==='back'?'Backflip':'Front flip');
+  function hop(){if(!s||s.down>0||s.air)return;const ramp=jumps.some(j=>s.x>j+RAMP*.35&&s.x<=j+RAMP);if(ramp)takeoff();s.air=true;s.big=ramp;s.airT=0;s.vy=Math.tan(slope(s.x))*s.v*.6-265;fx('wrench_swing');}
+  function press(k){if(s&&dirOf(k))s.last={k,d:dirOf(k),t:s.time};if(k===' '||k==='arrowup'||k==='w'||k==='enter'||(k==='pointer'&&ui.pointer.y<ui.h*.42))hop();}
+  function landing(o=s){let y=o.y,vy=o.vy,x=o.x;for(let i=0;i<90;i++){x+=o.v/60;vy+=(o.big?HANG:GR)/60;y+=vy/60;if(y>=ground(x))break;}return slope(x);}
   const lipBetween=(a,b)=>jumps.some(j=>a<=j+RAMP&&b>j+RAMP);
   /* Shared by both riders: rolling along the trail and leaving it at the lip of a jump. */
-  function roll(o,dt){const from=o.x;o.x+=o.v*dt*Math.cos(o.air?0:slope(from));let launched=false;if(!o.air&&lipBetween(from,o.x)&&o.v>150){o.air=launched=true;o.vy=-o.v*.62-60;}
-    if(o.air){o.vy+=GR*dt;o.y+=o.vy*dt;}else o.y=ground(o.x);o.spin+=o.v*dt/17;return launched;}
+  function roll(o,dt){const from=o.x;o.x+=o.v*dt*Math.cos(o.air?0:slope(from));let launched=false;if(!o.air&&lipBetween(from,o.x)&&o.v>150){o.air=launched=true;if(o===s)o.big=true;o.vy=-o.v*.62-60;}
+    if(o.air){o.vy+=(o.big?HANG:GR)*dt;o.y+=o.vy*dt;}else o.y=ground(o.x);o.spin+=o.v*dt/17;return launched;}
   function tick(dt,held){
     if(s.over)return;s.time+=dt;s.noteT=Math.max(0,s.noteT-dt);s.inv=Math.max(0,s.inv-dt);s.wob=Math.max(0,s.wob-dt);for(const d of s.dust){d.t-=dt;d.x-=20*dt;d.up+=16*dt;}s.dust=s.dust.filter(d=>d.t>0);
     const ptr=ui.pointer?.down?ui.pointer.x>ui.w*.35?1:-1:0,dirn=(+(held.has('arrowright')||held.has('d'))-+(held.has('arrowleft')||held.has('a')||held.has('arrowdown')||held.has('s')))||ptr;
     if(s.down>0){s.down-=dt;if(s.down<=0){s.v=130;s.a=slope(s.x);}}
     else{
       if(!s.air){const hill=Math.sin(slope(s.x))*230,want=dirn>0?325+hill:dirn<0?85:215+hill;s.v+=clamp(want-s.v,(dirn<0?-430:-150)*dt,170*dt);if(dirn>0)s.pedal+=dt*9;}
-      if(roll(s,dt)){s.big=true;s.airT=0;if(!s.easy)s.a=-.3;fx('wrench_swing');}
+      if(roll(s,dt)){if(!s.easy)s.a=-.3;takeoff();fx('wrench_swing');}
+      s.pivot+=clamp((s.big?1:0)-s.pivot,-9*dt,9*dt);if(s.pop){s.pop.t-=dt;if(s.pop.t<=0)s.pop=null;}
       if(s.air){s.airT+=dt;
-        if(s.big&&!s.easy)s.a=clamp(s.a+(dirn*2.1-.35)*dt,-1.15,1.15);else s.a+=clamp(landing()-s.a,-1.8*dt,1.8*dt);
-        if(s.y>=ground(s.x)&&s.vy>0){const off=Math.abs(s.a-slope(s.x)),big=s.big;s.y=ground(s.x);s.air=s.big=false;s.vy=0;for(let i=0;i<7;i++)s.dust.push({x:s.x-30+i*9,up:4,t:.5+i*.04});
-          if(big&&off>.68)crash(s.a<slope(s.x)?'Landed on the back wheel. Eric: Kidneys.':'Over the bars. Eric: Kidneys.');else if(big&&off<.32){s.clean++;s.v=Math.min(430,s.v+55);cue('ui_confirm');note('Clean landing! Tim: Nice!');}else if(big){s.v*=.75;s.wob=.5;note('Rough landing. Eric: [grunt]');}}}
+        if(s.big)turnBike(dt,held,dirn);else s.a+=clamp(landing()-s.a,-1.8*dt,1.8*dt);
+        if(s.y>=ground(s.x)&&s.vy>0){const turns=Math.round((s.a-slope(s.x))/TAU),tilt=wrap(s.a-slope(s.x)),off=Math.abs(tilt),big=s.big,n=Math.abs(turns),way=turns<0?'back':'front',tried=Math.abs(s.a-s.a0)>1.6;s.a=slope(s.x)+tilt;s.rot=0;s.y=ground(s.x);s.air=s.big=false;s.vy=0;for(let i=0;i<7;i++)s.dust.push({x:s.x-30+i*9,up:4,t:.5+i*.04});
+          if(big&&off>.68)crash(tried?'Not quite all the way around. Eric: Kidneys.':tilt<0?'Landed on the back wheel. Eric: Kidneys.':'Over the bars. Eric: Kidneys.');else if(big&&n){const pts=n*(off<.32?FLIP:FLIP/2),name=flipName(n,way);s.points+=pts;s.flips[way]+=n;s.pop={text:name+'!  +'+pts,t:1.9};if(off<.32){s.clean++;s.v=Math.min(430,s.v+55);note(name+'! Tim: Did you see that? Eric: Yep.');}else{s.v*=.75;s.wob=.5;note(name+', barely. Eric: [grunt]');}cue('quest_complete');}
+          else if(big&&off<.32){s.clean++;s.v=Math.min(430,s.v+55);cue('ui_confirm');note('Clean landing! Tim: Nice!');}else if(big){s.v*=.75;s.wob=.5;note('Rough landing. Eric: [grunt]');}}}
       else s.a+=clamp(slope(s.x)-s.a,-7*dt,7*dt);
     }
     for(const f of s.food)if(!f.got&&Math.abs(f.x-s.x)<30&&Math.abs((ground(f.x)-f.up)-(s.y-48))<52){f.got=true;s.snacks++;cue('pickup');}
@@ -2133,8 +2149,8 @@ function bikeGame17(ui){
     roll(t,dt);t.pedal+=t.v>30?dt*8:0;if(t.air&&t.vy>0&&t.y>=ground(t.x)){t.air=false;t.y=ground(t.x);}t.a+=clamp((t.air?landing(t):slope(t.x))-t.a,-2.6*dt,2.6*dt);
     if(s.x>=END){s.over=true;finish();}
   }
-  function finish(){const won=s.x>=s.tim.x,r={time:Math.round(s.time),crashes:s.crashes,clean:s.clean,snacks:s.snacks,won,easy:s.easy};cue('quest_complete');
-    ui.card('Trailhead!',[won?'Eric got down first. He will not be mentioning it. He will be thinking about it.':'Tim got down first and is already eating a granola bar.',['Ride summary',[`Time: ${r.time} seconds`,s.easy?`Jumps: all of them`:`Clean landings: ${r.clean} of ${jumps.length}`,`Crashes: ${r.crashes}`,`Trail snacks: ${r.snacks} of ${s.food.length}`]],r.crashes?'Tim: You good?\u00a0 Eric: Yep.':'Tim: Not one crash?\u00a0 Eric: Nope.'],[['Head home',()=>ui.done(r)],['Ride again',()=>fresh(s.easy)]]);}
+  function finish(){const won=s.x>=s.tim.x,r={time:Math.round(s.time),crashes:s.crashes,clean:s.clean,snacks:s.snacks,points:s.points,flips:{...s.flips},won,easy:s.easy};cue('quest_complete');
+    ui.card('Trailhead!',[won?'Eric got down first. He will not be mentioning it. He will be thinking about it.':'Tim got down first and is already eating a granola bar.',['Ride summary',[`Time: ${r.time} seconds`,s.easy?`Jumps: all of them`:`Clean landings: ${r.clean} of ${jumps.length}`,`Flip points: ${r.points} (${r.flips.back} back, ${r.flips.front} front)`,`Crashes: ${r.crashes}`,`Trail snacks: ${r.snacks} of ${s.food.length}`]],r.crashes?'Tim: You good?\u00a0 Eric: Yep.':'Tim: Not one crash?\u00a0 Eric: Nope.'],[['Head home',()=>ui.done(r)],['Ride again',()=>fresh(s.easy)]]);}
   const rnd=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
   function pine(g,x,y,h,c){g.fillStyle='#3a2a1e';g.fillRect(x-h*.03,y-h*.18,h*.06,h*.18);g.fillStyle=c;for(let i=0;i<4;i++){const w=h*(.24-i*.045),t=y-h*.14-i*h*.2;g.beginPath();g.moveTo(x-w,t);g.lineTo(x,t-h*.34);g.lineTo(x+w,t);g.fill();}}
   function peaks(g,off,y,h,c,snow){for(let i=Math.floor(off/210)-1;i<off/210+5;i++){const x=i*210-off,a=h*(.65+rnd(i+h)*.5);g.fillStyle=c;g.beginPath();g.moveTo(x-190,y+60);g.lineTo(x,y-a);g.lineTo(x+190,y+60);g.fill();if(snow){const k=.33;g.fillStyle='#f3f5f4';g.beginPath();g.moveTo(x,y-a);g.lineTo(x+190*k,y-a+(a+60)*k);g.lineTo(x+22,y-a+(a+60)*k*.72);g.lineTo(x+4,y-a+(a+60)*k*1.1);g.lineTo(x-24,y-a+(a+60)*k*.7);g.lineTo(x-190*k,y-a+(a+60)*k);g.fill();}}}
@@ -2163,7 +2179,7 @@ function bikeGame17(ui){
     for(const o of s.things)if(o.x>x0-90&&o.x<x1+90&&o.k!=='moose')thing(g,o);
     for(const f of s.food){if(f.got||f.x<x0||f.x>x1)continue;const y=ground(f.x)-f.up+(calm?0:Math.sin(s.time*4+f.x)*3);g.fillStyle='#ffd97a55';g.beginPath();g.arc(f.x,y,17,0,7);g.fill();g.save();g.translate(f.x,y);g.rotate(-.35);g.fillStyle='#3f8f5a';g.beginPath();g.roundRect(-13,-6,26,12,3);g.fill();g.fillStyle='#d9a45c';g.fillRect(3,-5,9,10);g.fillStyle='#fff';g.fillRect(-9,-2,9,3);g.restore();}
     for(const d of s.dust){g.fillStyle=`rgba(205,170,125,${d.t})`;g.beginPath();g.arc(d.x,ground(d.x)-d.up,8*(1.3-d.t),0,7);g.fill();}
-    const rider=(o,look,a,extra)=>{g.fillStyle='#0003';g.beginPath();g.ellipse(o.x,ground(o.x)+3,38,5,slope(o.x),0,7);g.fill();g.save();g.translate(o.x,o.y);g.rotate(a);bike17(g,look,{spin:o.spin,pedal:o.pedal,stand:o.air?1:0,...extra});g.restore();};
+    const rider=(o,look,a,extra)=>{g.fillStyle='#0003';g.beginPath();g.ellipse(o.x,ground(o.x)+3,38,5,slope(o.x),0,7);g.fill();/* Flips turn around the rider's middle, not the tires. */const lift=46*(o.pivot||0);g.save();g.translate(o.x,o.y-lift);g.rotate(a);g.translate(0,lift);bike17(g,look,{spin:o.spin,pedal:o.pedal,stand:o.air?1:0,...extra});g.restore();};
     rider(s.tim,riders17.Tim,s.tim.a);
     if(s.down>0){g.save();g.translate(s.x+8,s.y-3);g.rotate(slope(s.x));g.save();g.translate(-4,0);g.scale(1,.55);g.rotate(-.12);bike17(g,riders17.Eric,{rider:false,spin:s.spin});g.restore();/* Eric, sitting it out. */
       const r=riders17.Eric,l=(q,c,...p)=>{g.strokeStyle=c;g.lineWidth=q;g.lineCap=g.lineJoin='round';g.beginPath();p.forEach((a,i)=>i?g.lineTo(...a):g.moveTo(...a));g.stroke();};l(9,r.pants,[52,-7],[72,-20],[84,-3]);l(16,r.shirt,[50,-12],[53,-33]);l(6,r.sleeve,[54,-34],[64,-22],[70,-20]);g.fillStyle='#d79b74';g.beginPath();g.ellipse(57,-52,8.5,10,0,0,7);g.fill();g.fillStyle=r.chin;g.beginPath();g.ellipse(61,-45,5,3.6,-.3,0,7);g.fill();g.fillStyle=r.helmet;g.beginPath();g.arc(57,-55,11.5,3.1,6.3);g.fill();g.fillStyle='#2b1d14';g.fillRect(61,-53,4,1.6);
@@ -2171,16 +2187,17 @@ function bikeGame17(ui){
     else if(!(s.inv>0&&!calm&&Math.floor(s.inv*8)%2))rider(s,riders17.Eric,s.a+(s.wob>0&&!calm?Math.sin(s.wob*50)*.09*s.wob:0));
     for(const o of s.things)if(o.k==='moose'&&o.x>x0-90&&o.x<x1+90)thing(g,o);
     /* In a big jump, the coloured line shows how close the bike is to the landing angle. */
-    if(s.big&&!s.easy){const want=landing(),off=Math.abs(s.a-want),c=off<.32?'#7df09b':off<.68?'#ffd35a':'#ff7a62',y=s.y+26;for(const [a,col,wd] of [[want,'#ffffffcc',3],[s.a,c,6]]){g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.beginPath();g.moveTo(s.x-Math.cos(a)*40,y-Math.sin(a)*40);g.lineTo(s.x+Math.cos(a)*40,y+Math.sin(a)*40);g.stroke();}}
+    if(s.big&&!s.easy){const want=landing(),off=Math.abs(wrap(s.a-want)),c=off<.32?'#7df09b':off<.68?'#ffd35a':'#ff7a62',y=s.y+26;for(const [a,col,wd] of [[want,'#ffffffcc',3],[s.a,c,6]]){g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.beginPath();g.moveTo(s.x-Math.cos(a)*40,y-Math.sin(a)*40);g.lineTo(s.x+Math.cos(a)*40,y+Math.sin(a)*40);g.stroke();}}
     g.restore();
-    if(s.big&&!s.easy)pill16(g,'Lean ← →  to match the white line',w/2,96,14);
+    if(s.big){const deg=Math.round(Math.abs(s.a-s.a0)*180/Math.PI),dir=s.a<s.a0?'Backflip':'Front flip';pill16(g,deg>70?dir+'  '+Math.min(360,deg)+'°':s.easy?'Hold ← backflip   Hold → front flip':'Hold ← backflip   Hold → front flip   Tap to lean',w/2,82,deg>70?18:14);}
+    if(s.pop)pill16(g,s.pop.text,w/2,112-(calm?0:(1.9-s.pop.t)*9),24,'#1b1408','#ffd97a');
     /* Progress along the trail, speed and snacks. */
     g.fillStyle='#14191cd8';g.beginPath();g.roundRect(12,10,w-24,40,8);g.fill();const X=130,Wd=390;g.fillStyle='#4d5b63';g.beginPath();g.roundRect(X,28,Wd,5,3);g.fill();write16(g,'Trail',28,35,14,'#d8cfb8');for(const [n,x,c] of [['Tim',s.tim.x,'#7fd0ca'],['Eric',s.x,'#ffd97a']]){const px=X+Wd*clamp(x/END,0,1);g.fillStyle=c;g.beginPath();g.arc(px,30.5,6,0,7);g.fill();}write16(g,'● Eric',72,28,11,'#ffd97a',true);write16(g,'● Tim',72,43,11,'#7fd0ca',true);
-    write16(g,Math.round(s.v/20)+' mph',w-30,28,14,'#fff',true,'right');write16(g,`Snacks ${s.snacks}/${s.food.length}`,w-30,44,12,'#d8cfb8',false,'right');
+    write16(g,Math.round(s.v/20)+' mph',w-30,28,14,'#fff',true,'right');write16(g,`Snacks ${s.snacks}/${s.food.length}`,w-30,44,12,'#d8cfb8',false,'right');write16(g,`${s.points} pts`,w-112,28,14,'#ffd97a',true,'right');
     if(s.noteT>0)pill16(g,s.note,w/2,h-22,15);
   }
   fresh(false);
-  return {tick,press,draw,get state(){return s;},start:()=>ui.card('Mountain biking',['Tim knows a trail. "It\'s mostly downhill."',['How to ride',['→ pedals and ← brakes. Press Space to hop.','Hop rocks, logs and roots, or brake and crawl over them.','Do not hop under a low branch. Brake for wildlife.','On a big jump, lean with ← → until the bike matches the white line.','Mouse: hold to pedal, hold on the left side to brake, click the sky to hop.']],'Crash as often as you like. Eric gets back on.'],[['Start the ride',()=>fresh(false)],['Easy trail',()=>fresh(true)]])};
+  return {tick,press,draw,get state(){return s;},start:()=>ui.card('Mountain biking',['Tim knows a trail. "It\'s mostly downhill."',['How to ride',['→ pedals and ← brakes. Press Space to hop.','Hop rocks, logs and roots, or brake and crawl over them.','Do not hop under a low branch. Brake for wildlife.','On a big jump, tap ← → to lean until the bike matches the white line.','Once in the air, press and hold ← for a backflip or → for a front flip. Land it for 500 points.','Mouse: hold to pedal, hold on the left side to brake, click the sky to hop. In the air, press again to flip.']],'Crash as often as you like. Eric gets back on.'],[['Start the ride',()=>fresh(false)],['Easy trail',()=>fresh(true)]])};
 }
 
 /* ---------- Lunch at Taco Amigo: build each order from memory ---------- */
@@ -2270,7 +2287,13 @@ const shooterArt17=(()=>{let art=null;const make=(w,h,fn)=>{const c=document.cre
     fridge:make(128,160,g=>{O(g,'#0005',64,154,48,6);const c=g.createLinearGradient(14,0,114,0);c.addColorStop(0,'#c4cdd1');c.addColorStop(.35,'#f7fafb');c.addColorStop(1,'#84929a');g.fillStyle=c;g.beginPath();g.roundRect(16,6,96,146,10);g.fill();R(g,'#5f6d78',16,60,96,4);R(g,'#59666f',22,26,6,26);R(g,'#59666f',22,72,6,40);eyes(g,50,86,36,11);R(g,'#25282a',42,82,54,16);g.fillStyle='#e8f6ff';for(let i=0;i<6;i++){g.beginPath();g.moveTo(43+i*9,82);g.lineTo(52+i*9,82);g.lineTo(47+i*9,92);g.fill();}for(const [x,y,k] of [[88,118,'#c9472f'],[74,126,'#f2c14e'],[96,132,'#3f8f5a']])R(g,k,x,y,9,8);R(g,'#25282a',22,150,16,8);R(g,'#25282a',90,150,16,8);}),
     terminal:make(96,128,g=>{R(g,'#39444c',34,74,28,54);R(g,'#2b3338',20,118,56,10);g.fillStyle='#59666f';g.beginPath();g.roundRect(8,16,80,60,6);g.fill();R(g,'#3a0f0c',14,22,68,46);write16(g,'ERROR',48,44,17,'#ff7a62',true,'center');write16(g,'who clicked it?',48,58,8,'#ff9f8a',false,'center');R(g,'#7d8c98',14,78,68,8);}),
     fixed:make(96,128,g=>{R(g,'#39444c',34,74,28,54);R(g,'#2b3338',20,118,56,10);g.fillStyle='#59666f';g.beginPath();g.roundRect(8,16,80,60,6);g.fill();R(g,'#0f3320',14,22,68,46);write16(g,'YEP.',48,52,21,'#7df09b',true,'center');R(g,'#7d8c98',14,78,68,8);}),
-    mug:make(64,64,g=>{g.strokeStyle='#f1e5ca';g.lineWidth=5;g.beginPath();g.arc(46,38,9,0,7);g.stroke();g.fillStyle='#f1e5ca';g.beginPath();g.roundRect(12,22,34,38,5);g.fill();O(g,'#5b3527',29,24,15,4);write16(g,'DAD',29,46,12,'#c9472f',true,'center');g.strokeStyle='#fff8';g.lineWidth=2;for(const x of [22,34]){g.beginPath();g.moveTo(x,17);g.quadraticCurveTo(x+5,10,x,3);g.stroke();}}),
+    /* A Mexican Coke: the tall contoured glass bottle. */
+    coke:make(56,160,g=>{const body=()=>{g.beginPath();g.moveTo(21,14);g.lineTo(35,14);g.bezierCurveTo(35,40,37,48,45,64);g.bezierCurveTo(51,78,49,90,44,102);g.bezierCurveTo(41,112,46,124,46,136);g.quadraticCurveTo(47,154,40,156);g.lineTo(16,156);g.quadraticCurveTo(9,154,10,136);g.bezierCurveTo(10,124,15,112,12,102);g.bezierCurveTo(7,90,5,78,11,64);g.bezierCurveTo(19,48,21,40,21,14);g.closePath();};
+      body();g.fillStyle='#bfe3d2';g.fill();g.save();body();g.clip();const c=g.createLinearGradient(6,0,50,0);c.addColorStop(0,'#5a2a18');c.addColorStop(.3,'#2a0f08');c.addColorStop(.75,'#1c0905');c.addColorStop(1,'#6b3420');g.fillStyle=c;g.fillRect(0,34,56,117);R(g,'#8a4a2c',0,34,56,2);
+      g.strokeStyle='#d8f5e640';g.lineWidth=2;for(const x of [15,22,28,34,41]){g.beginPath();g.moveTo(x,108);g.lineTo(x,150);g.stroke();}
+      R(g,'#d3131b',0,66,56,33);R(g,'#fff',0,66,56,1.5);R(g,'#fff',0,97.5,56,1.5);g.fillStyle='#fff';g.textAlign='center';g.font='italic 700 15px Georgia,serif';g.fillText('Coke',28,86);g.font='700 6px system-ui';g.fillText('MÉXICO',28,94);g.textAlign='left';
+      g.strokeStyle='#ffffffb0';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(24.5,20);g.bezierCurveTo(24,44,21,52,16,64);g.stroke();g.beginPath();g.moveTo(16,110);g.quadraticCurveTo(14,128,15,146);g.stroke();g.restore();
+      body();g.strokeStyle='#e4fff2';g.lineWidth=2;g.stroke();R(g,'#a9d6c2',19,13,18,4);R(g,'#c8141c',18,4,20,9);R(g,'#ff6a62',20,5,5,6);for(let x=18;x<38;x+=4)R(g,'#8e0c12',x,11,2,3);}),
     toast:make(32,32,g=>{g.fillStyle='#8a5a2a';g.beginPath();g.roundRect(4,6,24,22,6);g.fill();R(g,'#e6b870',7,9,18,16);}),paper:make(32,32,g=>{R(g,'#f4f4ee',5,3,22,26);for(let i=0;i<4;i++)R(g,'#8a959a',8,8+i*5,16,2);}),ice:make(32,32,g=>{R(g,'#9fdcf5',4,4,24,24);R(g,'#e8faff',7,7,9,9);R(g,'#6ab4d9',4,24,24,4);}),
     Tim:null});})();
 function shooterGame17(ui){
@@ -2282,7 +2305,7 @@ function shooterGame17(ui){
   const kinds={toaster:{hp:2,speed:1.1,near:3.2,every:2.3,shot:'toast',h:.62,name:'Toaster'},vacuum:{hp:2,speed:2.05,near:.7,h:.55,name:'Vacuum'},printer:{hp:3,speed:.7,near:4.2,every:3,shot:'paper',h:.66,name:'Printer'},fridge:{hp:22,speed:.75,near:2.6,every:2.4,shot:'ice',h:.98,name:'The Refrigerator'}};
   const cellAt=(x,y)=>map[y|0]?.[x|0]||'#',NAMES=['Tim','Mike','Gary','Chuck'];let s;
   function fresh(easy){s={easy,phase:'intro',t:0,time:0,left:300,x:2.5,y:14.2,a:-.5,hp:100,cool:0,fire:0,bob:0,hurt:0,flash:0,fixes:0,cur:-1,prog:0,downs:0,zaps:0,over:false,timer:!easy,
-      doors:{},foes:spawnList.map(([k,x,y])=>foe(k,x,y)),shots:[],sparks:[],mugs:[[7,14.8],[1.6,7.5],[23.3,9.3],[14.6,1.6],[17.6,1.6]].map(([x,y])=>({x,y})),
+      doors:{},foes:spawnList.map(([k,x,y])=>foe(k,x,y)),shots:[],sparks:[],cokes:[[7,14.8],[1.6,7.5],[23.3,9.3],[14.6,1.6],[17.6,1.6]].map(([x,y])=>({x,y})),
       pals:NAMES.map((n,i)=>({n,x:1.6+i*.75,y:12+(i%2)*.8,cool:1+i*.4,kills:0,state:'ok',st:0,bob:i})),lines:[],line:null,lineT:0,once:{},wave:0,field:null,goal:null,think:0,check:[2.5,14.2,-.5],boss:null,kills:0};
     map.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='D'||c==='L')s.doors[x+','+y]={open:0,lock:c==='L',x,y};}));s.terms=TERM.map(t=>({...t,done:false}));ui.say('Press Space to skip the intro.');}
   function foe(k,x,y,awake=false){return {k,x,y,hp:kinds[k].hp,awake,cool:1+Math.random()*1.5,flash:0,wind:0,bob:Math.random()*6};}
@@ -2333,7 +2356,7 @@ function shooterGame17(ui){
     if((s.think-=dt)<=0){s.think=.3;s.field=flood(s.x,s.y);const next=s.terms.filter(t=>!t.done).sort((a,b)=>reach17(a)-reach17(b))[0];s.goal=next||(s.boss?.hp>0?s.boss:null);s.path=s.goal?flood(...beside(s.goal)):null;}
     const t=s.terms.find(t=>!t.done&&Math.hypot(t.x-s.x,t.y-s.y)<1.35);if(t&&s.phase==='play')fixing(t,dt);else{s.cur=-1;s.prog=Math.max(0,s.prog-dt*.5);}
     if(s.fixes===2&&s.goal&&Math.hypot(s.goal.x-s.x,s.goal.y-s.y)<7&&!(s.support>0)&&!s.once.dog){const c=pal('Chuck');s.once.dog=true;c.state='afk';c.st=11;say('Chuck','Hang on, the dog needs to go out.');say('Gary','He left his guy just standing there.');}
-    for(const m of s.mugs)if(!m.got&&s.hp<100&&Math.hypot(m.x-s.x,m.y-s.y)<.6){m.got=true;s.hp=Math.min(100,s.hp+35);cue('pickup');say('Eric','Coffee.',true);}
+    for(const m of s.cokes)if(!m.got&&s.hp<100&&Math.hypot(m.x-s.x,m.y-s.y)<.6){m.got=true;s.hp=Math.min(100,s.hp+35);cue('pickup');say('Eric','Glass bottle. Yep.',true);}
     /* Appliances. */
     for(const f of s.foes){f.flash=Math.max(0,f.flash-dt);if(f.hp<=0)continue;const k=kinds[f.k],d=Math.hypot(f.x-s.x,f.y-s.y),see=d<9&&sees(f.x,f.y,s.x,s.y);if(see&&!f.awake){f.awake=true;f.cool=Math.max(f.cool,.9);if(f.k==='fridge')once('boss',['Mike','It appears to be a refrigerator.'],['Tim','Do you expect us to talk?'],['Eric','Nope.']);else once('foe',['Chuck','Is that my toaster?']);}
       if(!f.awake||s.phase!=='play')continue;f.cool-=dt;const slow=s.easy?.75:1;
@@ -2366,7 +2389,7 @@ function shooterGame17(ui){
         if(m==='D'||m==='L'){const e=(sd?qy-iy:qx-ix)+(sd?iy:ix)/2,h=sd?s.x+e*rx:s.y+e*ry;if(Math.floor(h)===(sd?mx:my)){const o=s.doors[mx+','+my],w=h-Math.floor(h);if(w>o.open){dist=e;u=w-o.open;tex=o.lock?art.locked:art.door;break;}}}}
       zbuf[c]=dist;const h=WALL/Math.max(dist,.02);lg.drawImage(tex,Math.min(63,u*64|0),0,1,64,c,hz-h/2,1,h);const sh=1-Math.min(1,1.25/(1+dist*.28))+(sd?.14:0);lg.fillStyle=`rgba(8,12,14,${clamp(sh,0,.92)})`;lg.fillRect(c,Math.floor(hz-h/2),1,Math.ceil(h)+1);}
     const tags=[],list=[];const add=(im,x,y,h,o={})=>{const ex=x-s.x,ey=y-s.y,z=ex*dx+ey*dy;if(z<.25)return;list.push({im,z,cx:LW/2*(1+(-ex*dy+ey*dx)/(z*FOV)),h,...o});};
-    s.terms.forEach(t=>add(t.done?art.fixed:art.terminal,t.x,t.y,.82));for(const m of s.mugs)if(!m.got)add(art.mug,m.x,m.y,.3,{up:.06});for(const f of s.foes)if(f.hp>0)add(art[f.k],f.x,f.y,kinds[f.k].h,{up:f.awake&&f.k!=='fridge'?Math.abs(Math.sin(f.bob*2))*.05:0,flash:f.flash>0,glow:f.wind>0,bar:f.k==='fridge'?f.hp/kinds.fridge.hp:0});
+    s.terms.forEach(t=>add(t.done?art.fixed:art.terminal,t.x,t.y,.82));for(const m of s.cokes)if(!m.got)add(art.coke,m.x,m.y,.44,{up:.04});for(const f of s.foes)if(f.hp>0)add(art[f.k],f.x,f.y,kinds[f.k].h,{up:f.awake&&f.k!=='fridge'?Math.abs(Math.sin(f.bob*2))*.05:0,flash:f.flash>0,glow:f.wind>0,bar:f.k==='fridge'?f.hp/kinds.fridge.hp:0});
     for(const f of s.pals)if(f.state!=='gone'&&Math.hypot(f.x-s.x,f.y-s.y)>.55)add(art[f.n],f.x,f.y,f.n==='Gary'?.68:.76,{up:f.state==='ok'?Math.abs(Math.sin(f.bob))*.03:0,tag:f.n+({lag:' (lagging)',afk:' (dog)',sideways:' (sideways)'}[f.state]||''),ghost:f.state==='lag'&&Math.floor(s.time*9)%3===0,tilt:f.state==='sideways'});
     for(const o of s.shots)add(art[o.k],o.x,o.y,.17,{up:.32});for(const q of s.sparks)add(null,q.x,q.y,.03,{up:q.z,c:q.c});
     list.sort((a,b)=>b.z-a.z);for(const o of list){const unit=WALL/o.z,h=o.h*unit,w=o.im?h*o.im.width/o.im.height:h,x0=Math.round(o.cx-w/2),bot=hz+unit/2-(o.up||0)*unit,top=bot-h;if(x0>LW||x0+w<0)continue;
@@ -2398,7 +2421,7 @@ function shooterGame17(ui){
     if(s.cur!==-1&&s.phase==='play'){pill16(g,pal('Tim').state==='gone'?'Waiting for Tim. Hold the room!':'Fixing… stay close',X,Y+52,15,'#7df09b');bar16(g,X-90,Y+68,180,16,s.prog,'#5fd38a');}
     if(s.line){g.font='700 14px system-ui';const str=s.line[0]+': '+s.line[1];pill16(g,str,X,ui.h-18,g.measureText(str).width>VW-40?12:14);}g.restore();panel17(g);}
   fresh(false);
-  return {tick,press,draw,get state(){return s;},api:{sees,flood,downhill,angle,aim,beside},start:()=>ui.card('GoldenWrench',['Five friends, five houses, one mission. The appliances have gone rogue.',['Mission',['Follow the gold arrow. Stand by each of the three terminals until it is fixed.','Then deal with whatever is in the kitchen.']],['Controls',['↑ ↓ or W S walk. ← → turn. A D sidestep.','Space zaps, and aims a little for you. Coffee restores Composure.','Mouse: hold to zap. Hold near an edge to turn.']],'Easy mode has no clock and gentler appliances.'],[['Start mission',()=>fresh(false)],['Easy mode',()=>fresh(true)]])};
+  return {tick,press,draw,get state(){return s;},api:{sees,flood,downhill,angle,aim,beside},start:()=>ui.card('GoldenWrench',['Five friends, five houses, one mission. The appliances have gone rogue.',['Mission',['Follow the gold arrow. Stand by each of the three terminals until it is fixed.','Then deal with whatever is in the kitchen.']],['Controls',['↑ ↓ or W S walk. ← → turn. A D sidestep.','Space zaps, and aims a little for you. A Mexican Coke in a glass bottle restores Composure.','Mouse: hold to zap. Hold near an edge to turn.']],'Easy mode has no clock and gentler appliances.'],[['Start mission',()=>fresh(false)],['Easy mode',()=>fresh(true)]])};
 }
 
 /* ---------- The chapter around the games. Its stages all start with C09. ---------- */
@@ -2421,7 +2444,7 @@ function leaveDayOff17(){const c=campaign;if(c?.stage!=='C09.90')return;c.stage=
 /* Every game in the day can be left, skipped or played again. */
 function play17(title,make,stage,done){const c=campaign;openGame16({title,make,onDone:r=>{if(campaign===c)done(r);},onLeave:()=>{if(campaign!==c||c.stage!==stage)return;show('Leave the game?','You can come back to it, or carry on with the day.',[['Back to the game',()=>play17(title,make,stage,done)],['Skip it',()=>done(null)],['Look around first',close]]);}});}
 const ride17=()=>play17('Mountain Biking',bikeGame17,'C09.10',r=>{const c=campaign,first=c.stage==='C09.10';if(r)c.ride17=r;if(first){if(r)grantCampaign('L-C09-01');stageC('C09.20');}
-  ask17('Back at the driveway',(r?r.crashes?'Tim: You hit the ground pretty hard back there.\nEric: Nope.':'Tim: That was a good one.\nEric: Yep.':'Tim: Next Saturday, then.\nEric: Yep.')+(first?'\nTim: The guys are already at Taco Amigo. Chuck says he\'s ordering without us.\nEric: K.':''),()=>{close();if(first)notice=(r?'Got the Muddy Water Bottle. ':'')+'Take the Odyssey to lunch.';});});
+  ask17('Back at the driveway',(r?r.points?'Tim: Where did you learn to flip a bike?\nEric: Nunya.':r.crashes?'Tim: You hit the ground pretty hard back there.\nEric: Nope.':'Tim: That was a good one.\nEric: Yep.':'Tim: Next Saturday, then.\nEric: Yep.')+(first?'\nTim: The guys are already at Taco Amigo. Chuck says he\'s ordering without us.\nEric: K.':''),()=>{close();if(first)notice=(r?'Got the Muddy Water Bottle. ':'')+'Take the Odyssey to lunch.';});});
 const lunch17=()=>play17('Taco Amigo',tacoGame17,'C09.30',r=>{const c=campaign,first=c.stage==='C09.30';if(r)c.lunch17=r;if(first){if(r)grantCampaign('L-C09-02');c.lunch17=c.lunch17||{};stageC('C09.40');}
   ask17('Lunch','Chuck: To Eric. Who carried all of this in one trip.\nMike: Cheers.\n'+(r&&r.perfect<4?'Gary: Mine had something else in it. I\'m not mad.\n':'Gary: Mine\'s perfect. How is mine perfect?\n')+'Eric: [content grunt]',()=>{close();if(first)notice=(r?'Got the Extra Hot Sauce. ':'')+'Talk to the guys, or head home by the door.';});});
 const night17=()=>play17('Game Night',shooterGame17,'C09.50',r=>{const c=campaign,first=c.stage==='C09.50';audioSync();if(r)c.night17=r;if(!first){close();return;}if(r)grantCampaign('L-C09-03');stageC('C09.90');

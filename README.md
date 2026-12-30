@@ -69,7 +69,7 @@ Mini-games show their own controls on screen.
 | --- | --- | --- |
 | **Make an ornament** | Shed | Guide the CNC bit along the outline. |
 | **Firewall challenges** | Office | Type fast and contain the rogue processes. |
-| **Mountain Biking** | Eric's Day Off | Race Tim down the trail. Hop rocks, logs and roots, stay low under branches, lean to land jumps, and brake for the moose. Crashing never ends the ride, and you can skip it. |
+| **Mountain Biking** | Eric's Day Off | Race Tim down the trail. Hop rocks, logs and roots, stay low under branches, lean to land jumps, and brake for the moose. In the air, hold ← for a backflip or → for a front flip, and land it for 500 points. Crashing never ends the ride, and you can skip it. |
 | **Taco Amigo** | Eric's Day Off | Remember what each friend ordered and build it. Somebody will change his mind. |
 | **GoldenWrench** | Eric's Day Off | A first-person co-op shooter, played online with the guys. Fix three terminals, zap rogue appliances and survive everyone's internet connection. |
 | **The Drive Home** | After the airport | Dodge traffic and follow the GPS at three junctions. Three bumps and Eric pulls over. Easy drive has no bump limit. |
