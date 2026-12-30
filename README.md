@@ -27,8 +27,10 @@ You can click the ground to walk and click highlighted targets to approach and u
 | `W` `A` `S` `D` / arrow keys | Move |
 | `E` | Interact |
 | `Space` | Swing the wrench |
-| `Q` | Grunt, which interrupts an enemy during its warning |
+| `Q` | Grunt, which breaks a shield while the red circle is showing |
 | `R` | Read the iPad to recover focus (once you have it) |
+| `F` | Use the item in hand |
+| `X` | Switch the item in hand |
 | `I` | Inventory |
 | `G` | Put down what you're carrying (airport chapter) |
 
