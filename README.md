@@ -26,7 +26,7 @@ You can click the ground to walk and click highlighted targets to approach and u
 | --- | --- |
 | `W` `A` `S` `D` / arrow keys | Move |
 | `E` | Interact |
-| `Space` | Swing the wrench |
+| `Space` | Pick up an item in reach, or swing the wrench |
 | `Q` | Grunt, which breaks a shield while the red circle is showing |
 | `R` | Read the iPad to recover focus (once you have it) |
 | `F` | Use the item in hand |
@@ -44,9 +44,9 @@ Mini-games show their own controls on screen.
 | **I. The Immortal Chariots** | Repair the 1996 T100 and the Odyssey's temperamental door, then out-argue Taylor over six rounds about buying something newer. |
 | **II. The Shed of Infinite Inventory** | Find the right bit, defeat a stubborn fastener and cut a Christmas ornament on the CNC. |
 | **III. The Firewall Has Fallen** | Someone clicked something. Handle a suspicious email, type very fast and contain the rogue processes. |
-| **IV. Airport Run: Eternal** | Collect Nicholas, Lauren, the girls and all their luggage, and get everyone into the van. |
+| **IV. Airport Run: Eternal** | Collect Nicholas, Lauren, the girls and all their luggage, get everyone into the van, and drive home through traffic with a GPS that changes its mind. |
 | **Finale. The Battle for the Bill at Oteo** | Talk with the family over dinner, then reach the check before anyone else can pay. |
-| **Christmas 2026** | Everyone comes home for the ending. |
+| **Christmas 2026** | Chase Lucy the Goldendoodle away from the food, inspect the gifts, pull a cracker and hang the ornament before the ending. There is also a cat. |
 
 Finishing the campaign unlocks two optional **Family Memories**:
 
@@ -56,7 +56,7 @@ Finishing the campaign unlocks two optional **Family Memories**:
 ## Features
 
 - Point-and-click exploration with light, timing-based wrench combat
-- Mini-games for crafting, typing, fishing and maze running
+- Mini-games for crafting, typing, driving, Christmas, fishing and maze running
 - Items to collect and achievements to earn
 - Untimed options for the timed mini-games and the dinner challenges
 - Separate volume controls for music, ambience and effects under **Options**
