@@ -6,7 +6,7 @@ A comedic, story-driven adventure game about a dad who fixes things. You play as
 
 Made for Eric, with love from his family. Christmas 2026.
 
-**Current version:** Campaign v12.1 (shown in the bottom-right corner of the title screen)
+**Current version:** Campaign v12.2 (shown in the bottom-right corner of the title screen)
 
 ## How to play
 
@@ -55,19 +55,19 @@ Mini-games show their own controls on screen.
 | --- | --- |
 | **The Sanctuary of Solitude** | Pick up the wrench, the iPad and a doohickey. Eric's quiet moment ends when Darla reports a problem with the dishwasher, and one stripped screw fights back. |
 | **I. The Immortal Chariots** | Repair the 1996 T100 and the Odyssey's temperamental door, then out-argue Taylor over six rounds about buying something newer. |
-| **II. The Shed of Infinite Inventory** | Find the right bit, defeat a stubborn fastener and cut a Christmas ornament on the CNC. |
+| **II. The Shed of Infinite Inventory** | Find the right bit, defeat a stubborn fastener and cut a Christmas ornament on the CNC. Pick your wood, and try the harder projects if you like. |
 | **III. The Firewall Has Fallen** | Someone clicked something. Handle a suspicious email, type very fast and contain the rogue processes. |
 | **Eric's Day Off** | A Saturday to himself. Ride with Tim, have lunch at Taco Amigo with Tim, Mike, Gary and Chuck, then meet all four online for game night. |
 | **IV. Airport Run: Eternal** | Collect Nicholas, Lauren, the girls and all their luggage, and get everyone into the van. |
 | **The Drive Home** | Steer through traffic and pick the fastest roads, with a GPS that changes its mind. |
-| **Finale. The Battle for the Bill at Oteo** | Talk with the family over dinner, then reach the check before anyone else can pay. |
+| **Finale. The Battle for the Bill at Oteo** | Talk with the family over dinner, then beat Nicholas, Chase and finally Taylor to the check. |
 | **Christmas 2026** | Everyone comes home. Chase Lucy the Goldendoodle away from the food and out of the front door, then play the Christmas mini-games before the ending. There is also a cat, at Genevieve's request. |
 
 ## Mini-games
 
 | Mini-game | Where | What you do |
 | --- | --- | --- |
-| **Make an ornament** | Shed | Guide the CNC bit along the outline. |
+| **CNC projects** | Shed | Guide the bit along the outline in maple, walnut or cherry. The Christmas ornament is required; the cutting board (Hard) and Diddi Dog (Legendary) are optional. Stray too far and the bit breaks. |
 | **Firewall challenges** | Office | Type fast and contain the rogue processes. |
 | **Mountain Biking** | Eric's Day Off | Race Tim down the trail. Hop rocks, logs and roots, stay low under branches, and brake for the moose. Hold ← to stop, jump on the spot with Space, and hold ← or → in the air for a backflip or front flip: 500 points on a big jump, 100 on a hop. Let go to level out. Crashing never ends the ride, and you can skip it. |
 | **Taco Amigo** | Eric's Day Off | Remember what each friend ordered and build it. Somebody will change his mind. |
@@ -89,6 +89,8 @@ Finishing the campaign unlocks **Family Memories**, where you can replay the thr
 
 - Point-and-click exploration with light, timing-based wrench combat
 - Mini-games for crafting, typing, driving, Christmas, fishing and maze running
+- Things to search in the office, the kitchen and the back of the truck, just for fun
+- Texts from Grace and Gabrielle, who always need something
 - An inventory you can browse, with an item in hand to use or switch
 - Tips on what went wrong when you lose a repair fight or the drive home
 - Items to collect and achievements to earn
